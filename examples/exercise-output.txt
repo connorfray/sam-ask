@@ -1,0 +1,402 @@
+Connected to renewal-math 0.1.0 over stdio
+Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_exposure, discount_vs_list
+
+>>> list_contracts {}
+{
+  "count": 15,
+  "contracts": [
+    {
+      "id": "RM-001",
+      "vendor": "Brightloom Analytics",
+      "product": "Insight Platform",
+      "term_end_date": "2027-06-30",
+      "auto_renew": true,
+      "notice_period_days": 90,
+      "annual_price": 120000
+    },
+    {
+      "id": "RM-002",
+      "vendor": "Kestrel Ridge Software",
+      "product": "Service Desk",
+      "term_end_date": "2028-03-31",
+      "auto_renew": true,
+      "notice_period_days": 31,
+      "annual_price": 91800
+    },
+    {
+      "id": "RM-003",
+      "vendor": "Tallowfinch Systems",
+      "product": "Endpoint Guard",
+      "term_end_date": "2027-05-31",
+      "auto_renew": true,
+      "notice_period_days": 30,
+      "annual_price": 72000
+    },
+    {
+      "id": "RM-004",
+      "vendor": "Quillmark Docs",
+      "product": "E-Sign",
+      "term_end_date": "2027-09-30",
+      "auto_renew": true,
+      "notice_period_days": 60,
+      "annual_price": 48600
+    },
+    {
+      "id": "RM-005",
+      "vendor": "Oxbow Data",
+      "product": "Warehouse Engine",
+      "term_end_date": "2027-02-28",
+      "auto_renew": true,
+      "notice_period_days": 60,
+      "annual_price": 53760
+    },
+    {
+      "id": "RM-006",
+      "vendor": "Pinecrest Identity",
+      "product": "Single Sign-On",
+      "term_end_date": "2027-12-31",
+      "auto_renew": false,
+      "notice_period_days": 30,
+      "annual_price": 60000
+    },
+    {
+      "id": "RM-007",
+      "vendor": "Marrowstone Security",
+      "product": "Secrets Vault",
+      "term_end_date": "2027-10-31",
+      "auto_renew": true,
+      "notice_period_days": 90,
+      "annual_price": 36000
+    },
+    {
+      "id": "RM-008",
+      "vendor": "Copperline ERP",
+      "product": "Finance Suite",
+      "term_end_date": "2027-11-30",
+      "auto_renew": true,
+      "notice_period_days": 120,
+      "annual_price": 117000
+    },
+    {
+      "id": "RM-009",
+      "vendor": "Fennick Cloud",
+      "product": "Video Meetings",
+      "term_end_date": "2027-08-31",
+      "auto_renew": true,
+      "notice_period_days": 60,
+      "annual_price": 153600
+    },
+    {
+      "id": "RM-010",
+      "vendor": "Halvard Monitoring",
+      "product": "Observability",
+      "term_end_date": "2027-07-31",
+      "auto_renew": true,
+      "notice_period_days": 0,
+      "annual_price": 47250
+    },
+    {
+      "id": "RM-011",
+      "vendor": "Sablewood HR",
+      "product": "Learning Add-on",
+      "term_end_date": "2027-12-31",
+      "auto_renew": false,
+      "notice_period_days": 45,
+      "annual_price": 0
+    },
+    {
+      "id": "RM-012",
+      "vendor": "Tidewell Backup",
+      "product": "Archive Storage",
+      "term_end_date": "2027-04-15",
+      "auto_renew": true,
+      "notice_period_days": 90,
+      "annual_price": 65610
+    },
+    {
+      "id": "RM-013",
+      "vendor": "Zephyrine Design",
+      "product": "Creative Seats",
+      "term_end_date": "2028-02-29",
+      "auto_renew": true,
+      "notice_period_days": 90,
+      "annual_price": 24354
+    },
+    {
+      "id": "RM-014",
+      "vendor": "Granitepeak Database",
+      "product": "Cluster Edition",
+      "term_end_date": "2028-01-31",
+      "auto_renew": true,
+      "notice_period_days": 180,
+      "annual_price": 61600
+    },
+    {
+      "id": "RM-015",
+      "vendor": "Wrenfield Collaboration",
+      "product": "Team Chat",
+      "term_end_date": "2027-03-31",
+      "auto_renew": true,
+      "notice_period_days": 60,
+      "annual_price": 144000
+    }
+  ]
+}
+
+>>> list_contracts {"auto_renew":false}
+{
+  "count": 2,
+  "contracts": [
+    {
+      "id": "RM-006",
+      "vendor": "Pinecrest Identity",
+      "product": "Single Sign-On",
+      "term_end_date": "2027-12-31",
+      "auto_renew": false,
+      "notice_period_days": 30,
+      "annual_price": 60000
+    },
+    {
+      "id": "RM-011",
+      "vendor": "Sablewood HR",
+      "product": "Learning Add-on",
+      "term_end_date": "2027-12-31",
+      "auto_renew": false,
+      "notice_period_days": 45,
+      "annual_price": 0
+    }
+  ]
+}
+
+>>> get_contract {"contract_id":"RM-001"}
+{
+  "id": "RM-001",
+  "vendor": "Brightloom Analytics",
+  "product": "Insight Platform",
+  "metric": "named user",
+  "term_start_date": "2026-07-01",
+  "term_end_date": "2027-06-30",
+  "auto_renew": true,
+  "notice_period_days": 90,
+  "entitled_quantity": 500,
+  "deployed_quantity": 540,
+  "list_unit_price": 300,
+  "contracted_discount_percent": 20,
+  "unit_price": 240,
+  "annual_price": 120000,
+  "uplift_cap_percent": 5,
+  "quoted_unit_price": 259.2,
+  "proposed_renewal_price": 129600,
+  "notes": "Plain case. Over-deployed by 40 users and the renewal quote is 8% up against a 5% cap."
+}
+
+>>> notice_deadline {"contract_id":"RM-001","today":"2027-01-15"}
+{
+  "contract_id": "RM-001",
+  "term_end_date": "2027-06-30",
+  "notice_period_days": 90,
+  "auto_renew": true,
+  "today": "2027-01-15",
+  "raw_deadline": "2027-04-01",
+  "raw_deadline_weekday": "Thursday",
+  "raw_deadline_is_business_day": true,
+  "last_safe_notice_date": "2027-04-01",
+  "last_safe_notice_weekday": "Thursday",
+  "days_remaining_raw": 76,
+  "days_remaining_safe": 76,
+  "status": "open",
+  "action_needed": true,
+  "summary": "Send notice by 2027-04-01 (Thursday) to stop the auto-renewal. 76 day(s) left."
+}
+
+>>> notice_deadline {"contract_id":"RM-002","today":"2027-01-15"}
+{
+  "contract_id": "RM-002",
+  "term_end_date": "2028-03-31",
+  "notice_period_days": 31,
+  "auto_renew": true,
+  "today": "2027-01-15",
+  "raw_deadline": "2028-02-29",
+  "raw_deadline_weekday": "Tuesday",
+  "raw_deadline_is_business_day": true,
+  "last_safe_notice_date": "2028-02-29",
+  "last_safe_notice_weekday": "Tuesday",
+  "days_remaining_raw": 410,
+  "days_remaining_safe": 410,
+  "status": "open",
+  "action_needed": true,
+  "summary": "Send notice by 2028-02-29 (Tuesday) to stop the auto-renewal. 410 day(s) left."
+}
+
+>>> notice_deadline {"contract_id":"RM-003","today":"2027-01-15"}
+{
+  "contract_id": "RM-003",
+  "term_end_date": "2027-05-31",
+  "notice_period_days": 30,
+  "auto_renew": true,
+  "today": "2027-01-15",
+  "raw_deadline": "2027-05-01",
+  "raw_deadline_weekday": "Saturday",
+  "raw_deadline_is_business_day": false,
+  "last_safe_notice_date": "2027-04-30",
+  "last_safe_notice_weekday": "Friday",
+  "days_remaining_raw": 106,
+  "days_remaining_safe": 105,
+  "status": "open",
+  "action_needed": true,
+  "summary": "Send notice by 2027-04-30 (Friday) to stop the auto-renewal. 105 day(s) left."
+}
+
+>>> notice_deadline {"contract_id":"RM-005","today":"2027-01-15"}
+{
+  "contract_id": "RM-005",
+  "term_end_date": "2027-02-28",
+  "notice_period_days": 60,
+  "auto_renew": true,
+  "today": "2027-01-15",
+  "raw_deadline": "2026-12-30",
+  "raw_deadline_weekday": "Wednesday",
+  "raw_deadline_is_business_day": true,
+  "last_safe_notice_date": "2026-12-30",
+  "last_safe_notice_weekday": "Wednesday",
+  "days_remaining_raw": -16,
+  "days_remaining_safe": -16,
+  "status": "missed",
+  "action_needed": false,
+  "summary": "The notice deadline passed 16 day(s) ago. The contract is set to auto-renew."
+}
+
+>>> uplift_check {"contract_id":"RM-001"}
+{
+  "contract_id": "RM-001",
+  "current_price": 120000,
+  "proposed_price": 129600,
+  "uplift_cap_percent": 5,
+  "allowed_max_price": 126000,
+  "proposed_increase_amount": 9600,
+  "proposed_uplift_percent": 8,
+  "overage_amount": 3600,
+  "overage_percent": 3,
+  "pass": false,
+  "status": "over_cap",
+  "summary": "Fail. The proposed price 129600.00 is 3600.00 above the 5% cap (maximum 126000.00), which is 3 percentage points over."
+}
+
+>>> uplift_check {"contract_id":"RM-007"}
+{
+  "contract_id": "RM-007",
+  "current_price": 36000,
+  "proposed_price": 36720,
+  "uplift_cap_percent": 0,
+  "allowed_max_price": 36000,
+  "proposed_increase_amount": 720,
+  "proposed_uplift_percent": 2,
+  "overage_amount": 720,
+  "overage_percent": 2,
+  "pass": false,
+  "status": "over_cap",
+  "summary": "Fail. The proposed price 36720.00 is 720.00 above the 0% cap (maximum 36000.00), which is 2 percentage points over."
+}
+
+>>> uplift_check {"contract_id":"RM-008"}
+{
+  "contract_id": "RM-008",
+  "current_price": 117000,
+  "proposed_price": 138060,
+  "uplift_cap_percent": null,
+  "allowed_max_price": null,
+  "proposed_increase_amount": 21060,
+  "proposed_uplift_percent": 18,
+  "overage_amount": 0,
+  "overage_percent": 0,
+  "pass": true,
+  "status": "no_cap",
+  "summary": "The contract has no uplift cap, so there is nothing to breach. The proposed change is 18% and is open to negotiation."
+}
+
+>>> true_up_exposure {"contract_id":"RM-001"}
+{
+  "contract_id": "RM-001",
+  "entitled_quantity": 500,
+  "deployed_quantity": 540,
+  "unit_price": 240,
+  "true_up_unit_price": 240,
+  "over_deployment_units": 40,
+  "exposure_amount": 9600,
+  "unused_units": 0,
+  "unused_entitlement_value": 0,
+  "utilization_percent": 108,
+  "status": "over_deployed",
+  "summary": "Over-deployed by 40 unit(s). True-up exposure is 9600.00 per year."
+}
+
+>>> true_up_exposure {"contract_id":"RM-009"}
+{
+  "contract_id": "RM-009",
+  "entitled_quantity": 800,
+  "deployed_quantity": 430,
+  "unit_price": 192,
+  "true_up_unit_price": 192,
+  "over_deployment_units": 0,
+  "exposure_amount": 0,
+  "unused_units": 370,
+  "unused_entitlement_value": 71040,
+  "utilization_percent": 53.75,
+  "status": "under_deployed",
+  "summary": "Under-deployed by 370 unit(s). Unused entitlement is worth 71040.00 per year."
+}
+
+>>> discount_vs_list {"contract_id":"RM-001"}
+{
+  "contract_id": "RM-001",
+  "list_price": 300,
+  "quoted_price": 259.2,
+  "contracted_discount_percent": 20,
+  "quantity": 500,
+  "contracted_net_price": 240,
+  "effective_discount_percent": 13.6,
+  "shortfall_percent": 6.4,
+  "shortfall_per_unit": 19.2,
+  "shortfall_total": 9600,
+  "pass": false,
+  "flag": "below_contract",
+  "summary": "Fail. The quote gives 13.6% off list, not the contracted 20%. Shortfall is 19.20 per unit, 9600.00 in total."
+}
+
+>>> discount_vs_list {"contract_id":"RM-006"}
+{
+  "contract_id": "RM-006",
+  "list_price": 60,
+  "quoted_price": 66,
+  "contracted_discount_percent": 0,
+  "quantity": 1000,
+  "contracted_net_price": 60,
+  "effective_discount_percent": -10,
+  "shortfall_percent": 10,
+  "shortfall_per_unit": 6,
+  "shortfall_total": 6000,
+  "pass": false,
+  "flag": "above_list",
+  "summary": "Fail. The quote 66.00 is above list price 60.00. It should be no more than 60.00. Shortfall is 6000.00 in total."
+}
+
+>>> discount_vs_list {"list_price":240,"quoted_price":180,"contracted_discount_percent":20,"quantity":800}
+{
+  "contract_id": null,
+  "list_price": 240,
+  "quoted_price": 180,
+  "contracted_discount_percent": 20,
+  "quantity": 800,
+  "contracted_net_price": 192,
+  "effective_discount_percent": 25,
+  "shortfall_percent": 0,
+  "shortfall_per_unit": 0,
+  "shortfall_total": 0,
+  "pass": true,
+  "flag": "better_than_contract",
+  "summary": "Pass. The quote gives 25% off list, better than the contracted 20%."
+}
+
+>>> get_contract {"contract_id":"RM-999"}
+(tool reported an error)
+Error: No contract with id "RM-999". Known ids: RM-001, RM-002, RM-003, RM-004, RM-005, RM-006, RM-007, RM-008, RM-009, RM-010, RM-011, RM-012, RM-013, RM-014, RM-015

@@ -1,0 +1,31 @@
+{
+  "name": "renewal-math-mcp",
+  "version": "0.1.0",
+  "description": "A small MCP server that does software renewal math (notice deadlines, uplift caps, true-up exposure, discount checks) over synthetic contract records.",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "dist/index.js",
+  "bin": {
+    "renewal-math-mcp": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "start": "node dist/index.js",
+    "exercise": "node scripts/exercise.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
