@@ -4,7 +4,7 @@
   "description": "SAM Ask: an MCP server that answers software asset management questions with real math (notice deadlines, uplift caps, true-ups, discounts, fiscal year splits) over a fictional company's contracts.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "main": "dist/index.js",
   "bin": {
     "sam-ask": "dist/index.js"

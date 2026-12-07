@@ -34,7 +34,7 @@ Each project stands alone. Together they show one way of working: keep the data 
 
 ## Authorship
 
-The code in this repo was written by Claude Code (Anthropic's coding agent) under my direction and to my specification. I set the scope, the tools, the edge cases and the business rules, and reviewed the result. The domain knowledge (how notice periods, uplift caps, true-ups and discounts work in practice) is mine. The TypeScript is Claude's.
+The code in this repo was written by Claude Code (Anthropic's coding agent) under the direction of Connor Fray (me) and to my specification. I set the scope, the tools, the edge cases and the business rules, and reviewed the result. The domain knowledge (how notice periods, uplift caps, true-ups and discounts work in practice) is mine. The TypeScript is Claude's.
 
 ## What is in the box
 
@@ -86,11 +86,11 @@ The math and the rules are kept apart from the MCP wiring on purpose. You can re
 You need Node.js 22.18 or later (built and tested on Node 26) and git.
 
 ```powershell
-git clone <this repo>
+git clone https://github.com/connorfray/sam-ask
 ```
 
 ```powershell
-cd renewal-math-mcp
+cd sam-ask
 ```
 
 ```powershell
@@ -112,7 +112,7 @@ npm test
 From any folder, register the server with the full path to `dist/index.js`:
 
 ```powershell
-claude mcp add sam-ask -- node C:\path\to\renewal-math-mcp\dist\index.js
+claude mcp add sam-ask -- node C:\path\to\sam-ask\dist\index.js
 ```
 
 Or add it to a project by putting this in a `.mcp.json` file at the project root:
@@ -122,7 +122,7 @@ Or add it to a project by putting this in a `.mcp.json` file at the project root
   "mcpServers": {
     "sam-ask": {
       "command": "node",
-      "args": ["C:\\path\\to\\renewal-math-mcp\\dist\\index.js"]
+      "args": ["C:\\path\\to\\sam-ask\\dist\\index.js"]
     }
   }
 }
@@ -139,7 +139,7 @@ Open Settings, then Developer, then Edit Config. That opens `claude_desktop_conf
   "mcpServers": {
     "sam-ask": {
       "command": "node",
-      "args": ["C:\\path\\to\\renewal-math-mcp\\dist\\index.js"]
+      "args": ["C:\\path\\to\\sam-ask\\dist\\index.js"]
     }
   }
 }
@@ -160,7 +160,7 @@ SAM Ask can also read from the two sibling apps when they are running on the sam
   "mcpServers": {
     "sam-ask": {
       "command": "node",
-      "args": ["C:\\path\\to\\renewal-math-mcp\\dist\\index.js"],
+      "args": ["C:\\path\\to\\sam-ask\\dist\\index.js"],
       "env": { "SAM_ASK_APPS": "1" }
     }
   }
@@ -759,3 +759,7 @@ Open `src/rules.ts`. Each rule is one named value with a comment that says what 
 | `npm start` | Start the server on stdio (it waits for an MCP client) |
 
 Built with the official MCP TypeScript SDK (`@modelcontextprotocol/server` version 2) and zod.
+
+## License
+
+MIT, copyright Connor Fray. See [LICENSE](LICENSE).
