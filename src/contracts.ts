@@ -2,6 +2,12 @@
  * Contract records: the shape of one record and how the JSON file is loaded.
  * All records in data/contracts.json are synthetic. They belong to the
  * fictional Larkfield Group described in data/company.json.
+ *
+ * None of them is a title on the shared demo tracker (data/portfolio.json,
+ * copied from SAM Runway), and none is a title SAM Runway knows from any other
+ * source. Each is a department's own contract for a product, named the way the
+ * tracker names such contracts: "Product (Department)". So SAM Ask never
+ * states a second set of facts for a title. Ask SAM Runway about those.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -12,6 +18,13 @@ const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be written as Y
 export const contractSchema = z.object({
   id: z.string().min(1).describe("Contract id, for example LF-001"),
   customer: z.string().describe("The company that holds the contract (invented)"),
+  title: z
+    .string()
+    .min(1)
+    .describe(
+      "The contract's name. A department's own contract carries the department in parentheses, " +
+        "for example Kestrel Archive (Legal)",
+    ),
   vendor: z.string().describe("Vendor name (invented)"),
   product: z.string().describe("Product name (invented)"),
   category: z.string().describe("Software category, for example Security or Finance"),

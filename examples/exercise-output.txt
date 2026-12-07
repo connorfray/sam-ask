@@ -7,6 +7,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "contracts": [
     {
       "id": "LF-001",
+      "title": "Pennant BI Server (Research)",
       "vendor": "Pennant Analytics",
       "product": "Pennant BI Server",
       "term_end_date": "2027-06-30",
@@ -16,6 +17,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-002",
+      "title": "Wrenfield ITSM (Field Operations)",
       "vendor": "Wrenfield Systems",
       "product": "Wrenfield ITSM",
       "term_end_date": "2028-03-31",
@@ -25,6 +27,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-003",
+      "title": "Ironbark Endpoint (Field Operations)",
       "vendor": "Ironbark Security",
       "product": "Ironbark Endpoint",
       "term_end_date": "2027-05-31",
@@ -34,6 +37,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-004",
+      "title": "Quillstream Sign (Legal)",
       "vendor": "Quillstream",
       "product": "Quillstream Sign",
       "term_end_date": "2027-09-30",
@@ -43,6 +47,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-005",
+      "title": "Marrowstone Warehouse (Research)",
       "vendor": "Marrowstone Data",
       "product": "Marrowstone Warehouse",
       "term_end_date": "2027-02-28",
@@ -52,8 +57,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-006",
-      "vendor": "Runehall",
-      "product": "Runehall Password Manager",
+      "title": "Welkin Virtual Desktops (Customer Care)",
+      "vendor": "Welkin Sky",
+      "product": "Welkin Virtual Desktops",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 30,
@@ -61,6 +67,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-007",
+      "title": "Ironbark Identity Guard (Customer Care)",
       "vendor": "Ironbark Security",
       "product": "Ironbark Identity Guard",
       "term_end_date": "2027-10-31",
@@ -70,8 +77,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-008",
+      "title": "Brightwater Payroll (People Operations)",
       "vendor": "Brightwater Software",
-      "product": "Brightwater ERP Cloud",
+      "product": "Brightwater Payroll",
       "term_end_date": "2027-11-30",
       "auto_renew": true,
       "notice_period_days": 120,
@@ -79,8 +87,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-009",
-      "vendor": "Voxmere",
-      "product": "Voxmere Meetings",
+      "title": "Driftline Route Planner (Field Operations)",
+      "vendor": "Driftline",
+      "product": "Driftline Route Planner",
       "term_end_date": "2027-08-31",
       "auto_renew": true,
       "notice_period_days": 60,
@@ -88,6 +97,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-010",
+      "title": "Halcyon Observability (Data and Analytics)",
       "vendor": "Halcyon Grid",
       "product": "Halcyon Observability",
       "term_end_date": "2027-07-31",
@@ -97,8 +107,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-011",
-      "vendor": "Sablepoint",
-      "product": "Sablepoint Learning",
+      "title": "Glasswing Forms (Research)",
+      "vendor": "Glasswing Labs",
+      "product": "Glasswing Forms",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 45,
@@ -106,6 +117,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-012",
+      "title": "Kestrel Archive (Legal)",
       "vendor": "Kestrelware",
       "product": "Kestrel Archive",
       "term_end_date": "2027-04-15",
@@ -115,8 +127,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-013",
-      "vendor": "Lumenfold",
-      "product": "Lumenfold Design Suite",
+      "title": "Copperleaf Viewer (Engineering)",
+      "vendor": "Copperleaf Works",
+      "product": "Copperleaf Viewer",
       "term_end_date": "2028-02-29",
       "auto_renew": true,
       "notice_period_days": 90,
@@ -124,8 +137,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-014",
-      "vendor": "Quartzline",
-      "product": "Quartzline Database Enterprise",
+      "title": "Tamarind Backup Vault (Engineering)",
+      "vendor": "Tamarind Cloud",
+      "product": "Tamarind Backup Vault",
       "term_end_date": "2028-01-31",
       "auto_renew": true,
       "notice_period_days": 180,
@@ -133,8 +147,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-015",
+      "title": "Tessaly Service Hub (Customer Care)",
       "vendor": "Tessaly",
-      "product": "Tessaly CRM",
+      "product": "Tessaly Service Hub",
       "term_end_date": "2027-03-31",
       "auto_renew": true,
       "notice_period_days": 60,
@@ -149,8 +164,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "contracts": [
     {
       "id": "LF-006",
-      "vendor": "Runehall",
-      "product": "Runehall Password Manager",
+      "title": "Welkin Virtual Desktops (Customer Care)",
+      "vendor": "Welkin Sky",
+      "product": "Welkin Virtual Desktops",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 30,
@@ -158,8 +174,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
     },
     {
       "id": "LF-011",
-      "vendor": "Sablepoint",
-      "product": "Sablepoint Learning",
+      "title": "Glasswing Forms (Research)",
+      "vendor": "Glasswing Labs",
+      "product": "Glasswing Forms",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 45,
@@ -172,10 +189,11 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
 {
   "id": "LF-001",
   "customer": "Larkfield Group",
+  "title": "Pennant BI Server (Research)",
   "vendor": "Pennant Analytics",
   "product": "Pennant BI Server",
   "category": "Data",
-  "department": "Data and Analytics",
+  "department": "Research",
   "reseller": null,
   "metric": "named user",
   "term_start_date": "2026-07-01",
@@ -191,7 +209,7 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "uplift_cap_percent": 5,
   "quoted_unit_price": 259.2,
   "proposed_renewal_price": 129600,
-  "notes": "Plain case. Over-deployed by 40 users and the renewal quote is 8% up against a 5% cap."
+  "notes": "The Research department's own contract, separate from the company-wide one. Plain case. Over-deployed by 40 users and the renewal quote is 8% up against a 5% cap."
 }
 
 >>> notice_deadline {"contract_id":"LF-001","today":"2027-01-15"}

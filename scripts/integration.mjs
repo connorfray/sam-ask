@@ -7,10 +7,11 @@
  * examples/integration-output.txt.
  *
  * Before it reads anything, the script checks that it is talking to demo data:
- *   - SAM Daybook's ping must say "profile": "demo".
+ *   - Both apps' /api/ping must say "profile": "demo".
  *   - Every source file SAM Runway has loaded must sit in a folder named "demo".
- * If either check fails it stops. SAM Ask itself is also started with
- * SAM_DAYBOOK_REQUIRE_PROFILE=demo, so the client refuses any other profile.
+ * If any check fails it stops. SAM Ask itself is also started with
+ * SAM_RUNWAY_REQUIRE_PROFILE=demo and SAM_DAYBOOK_REQUIRE_PROFILE=demo, so the
+ * client refuses any other profile on every call.
  *
  * Start the two demo servers first (see README), then:
  *   npm run build
@@ -49,15 +50,21 @@ for (const url of [RUNWAY, DAYBOOK]) {
   if (new URL(url).hostname !== "127.0.0.1") stop(`${url} is not on 127.0.0.1.`);
 }
 
-let daybookPing;
-try {
-  daybookPing = await getJson(`${DAYBOOK}/api/ping`);
-} catch (error) {
-  stop(`SAM Daybook did not answer at ${DAYBOOK} (${error.message}). Start the demo profile first.`);
+async function demoPing(name, base) {
+  let ping;
+  try {
+    ping = await getJson(`${base}/api/ping`);
+  } catch (error) {
+    stop(`${name} did not answer /api/ping at ${base} (${error.message}). Start its demo first.`);
+  }
+  if (ping.profile !== "demo") {
+    stop(`${name} at ${base} is running profile "${ping.profile ?? "unknown"}". This script only reads demo data.`);
+  }
+  return ping;
 }
-if (daybookPing.profile !== "demo") {
-  stop(`SAM Daybook at ${DAYBOOK} is running profile "${daybookPing.profile}". This script only reads the demo profile.`);
-}
+
+const runwayPing = await demoPing("SAM Runway", RUNWAY);
+const daybookPing = await demoPing("SAM Daybook", DAYBOOK);
 
 let runwayStatus;
 try {
@@ -98,6 +105,7 @@ await client.connect(
       SAM_ASK_APPS: "1",
       SAM_RUNWAY_URL: RUNWAY,
       SAM_DAYBOOK_URL: DAYBOOK,
+      SAM_RUNWAY_REQUIRE_PROFILE: "demo",
       SAM_DAYBOOK_REQUIRE_PROFILE: "demo",
     },
   }),
@@ -125,7 +133,7 @@ const today = runwayStatus.today;
 const plusDays = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 
 say(`SAM Ask integration run against demo data. Today in the demo: ${today}.`);
-say(`SAM Runway at ${RUNWAY} (all ${runwayPaths.length} source paths are in a demo folder).`);
+say(`SAM Runway at ${RUNWAY} (profile "${runwayPing.profile}", all ${runwayPaths.length} source paths in a demo folder).`);
 say(`SAM Daybook at ${DAYBOOK} (profile "${daybookPing.profile}").`);
 
 // ---------- part 1: every live tool once ----------
@@ -196,21 +204,38 @@ say("--- Question 2: what are we paying for Tessaly CRM, and is the change from 
   });
 }
 
-// Question 3. A notice date has passed. Is it really overdue?
+// Question 3. The nearest notice date: how urgent is it, is it still open, and do the two apps agree on it?
+// A notice date that has already passed is preferred; if none has, the next one coming up is used.
 say();
-say("--- Question 3: a notice date in SAM Daybook has passed. Is it really overdue? ---");
+say("--- Question 3: what is the nearest notice date, is it still open, and does SAM Runway agree? ---");
 {
-  const passed = (coming.data?.items ?? []).find((item) => item.past_due && /notice/i.test(item.label ?? ""));
+  const notices = (coming.data?.items ?? []).filter((item) => item.type === "feed" && /notice/i.test(item.label ?? ""));
+  const passed = notices.find((item) => item.past_due) ?? notices.find((item) => !item.past_due);
   if (!passed) {
-    say("No past-due notice date in the demo today, so this question is skipped.");
+    say("No notice date in the demo window today, so this question is skipped.");
   } else {
     const asOf = String(coming.data?.as_of ?? "").slice(0, 10);
-    say(`From daybook_coming_up: "${passed.label}" for ${passed.title} was ${passed.date}. The feed is as of ${asOf}.`);
+    say(`From daybook_coming_up: "${passed.label}" for ${passed.title} is ${passed.date}. The feed is as of ${asOf}.`);
     await call("date_status", { date: passed.date, today, as_of: asOf, record_open: true });
     const other = await call("runway_title", { q: passed.title });
     const position = other.data?.record?.position ?? {};
-    say(`SAM Runway's view of the same title: status "${position.status}", term end ${position.end_date}, ` +
-        `notice required "${position.notice_required ?? "not recorded"}".`);
+    const same = position.notice_by === passed.date;
+    say(
+      `SAM Runway's view of the same title: notice by ${position.notice_by ?? "not recorded"}, term end ${position.end_date}, ` +
+        `status "${position.status}", PO issued "${position.po_issued ?? "no"}". ` +
+        (same ? "The two apps agree on the notice date." : "The two apps DISAGREE on the notice date."),
+    );
+    if (!same) failures += 1;
+    await call("deadline_state", {
+      deadline_date: passed.date,
+      today,
+      deadline_type: "notice",
+      source_kind: "tracker",
+      po_issued: /^yes$/i.test(String(position.po_issued ?? "")),
+      not_renewing: /not renewing/i.test(String(position.status ?? "")),
+      current_term_end: position.end_date,
+      deadline_term_end: position.end_date,
+    });
   }
 }
 

@@ -24,6 +24,12 @@ export interface AppConfig {
   /** Path that answers when the app is up. */
   pingPath: string;
   /**
+   * Tried only when pingPath answers 404, for an older copy of the app that
+   * has no ping route. Its reply names no profile, so a required profile
+   * still refuses it.
+   */
+  pingFallbackPath?: string;
+  /**
    * If set, the ping reply must carry this profile name (its "profile"
    * field), or the request is refused. Leave unset to accept any profile.
    */
@@ -40,8 +46,13 @@ export interface AppsConfig {
 }
 
 export const DEFAULT_APPS_CONFIG: AppsConfig = {
-  // SAM Runway has no /api/ping route. Its light status route does the same job.
-  runway: { name: "SAM Runway", baseUrl: "http://127.0.0.1:8765", pingPath: "/api/status" },
+  // Older copies of SAM Runway had no /api/ping, so /api/status is the fallback.
+  runway: {
+    name: "SAM Runway",
+    baseUrl: "http://127.0.0.1:8765",
+    pingPath: "/api/ping",
+    pingFallbackPath: "/api/status",
+  },
   daybook: { name: "SAM Daybook", baseUrl: "http://127.0.0.1:8770", pingPath: "/api/ping" },
   timeoutMs: 5000,
   maxResponseBytes: 1_000_000,
@@ -49,8 +60,8 @@ export const DEFAULT_APPS_CONFIG: AppsConfig = {
 
 /**
  * Build the config from environment variables, falling back to the defaults:
- * SAM_RUNWAY_URL, SAM_RUNWAY_PING_PATH, SAM_DAYBOOK_URL, SAM_DAYBOOK_PING_PATH,
- * SAM_DAYBOOK_REQUIRE_PROFILE, SAM_ASK_APP_TIMEOUT_MS.
+ * SAM_RUNWAY_URL, SAM_RUNWAY_PING_PATH, SAM_RUNWAY_REQUIRE_PROFILE, SAM_DAYBOOK_URL,
+ * SAM_DAYBOOK_PING_PATH, SAM_DAYBOOK_REQUIRE_PROFILE, SAM_ASK_APP_TIMEOUT_MS.
  */
 export function appsConfigFromEnv(env: Record<string, string | undefined> = process.env): AppsConfig {
   const timeout = Number(env.SAM_ASK_APP_TIMEOUT_MS);
@@ -59,6 +70,7 @@ export function appsConfigFromEnv(env: Record<string, string | undefined> = proc
       ...DEFAULT_APPS_CONFIG.runway,
       baseUrl: env.SAM_RUNWAY_URL || DEFAULT_APPS_CONFIG.runway.baseUrl,
       pingPath: env.SAM_RUNWAY_PING_PATH || DEFAULT_APPS_CONFIG.runway.pingPath,
+      requireProfile: env.SAM_RUNWAY_REQUIRE_PROFILE || undefined,
     },
     daybook: {
       ...DEFAULT_APPS_CONFIG.daybook,
@@ -199,7 +211,11 @@ export async function appGet(
   };
   let profile: string | null = null;
   try {
-    const ping = await getText(pingUrl, config);
+    let ping = await getText(pingUrl, config);
+    if (ping.status === 404 && target.pingFallbackPath) {
+      pingUrl = buildUrl(target.baseUrl, target.pingFallbackPath);
+      ping = await getText(pingUrl, config);
+    }
     if (ping.status < 200 || ping.status >= 300) return notRunning;
     const body = parseBody(ping.text);
     if (body && typeof body === "object" && typeof (body as { profile?: unknown }).profile === "string") {

@@ -26,12 +26,14 @@
     "Meridian Stack Partners",
     "Fennick Software Supply"
   ],
+  "_products": "Each vendor's products, in the order the demos list them. A name ending in a department in parentheses, such as Kestrel Backup (Facilities), is that department's own contract for the product named before it.",
   "vendors": [
     {
       "vendor": "Quillstream",
       "products": [
         "Quillstream Docs Enterprise",
-        "Quillstream Sign"
+        "Quillstream Sign",
+        "Quillstream Forms"
       ],
       "category": "Productivity"
     },
@@ -47,7 +49,8 @@
       "vendor": "Tessaly",
       "products": [
         "Tessaly CRM",
-        "Tessaly Service Hub"
+        "Tessaly Service Hub",
+        "Tessaly Insights"
       ],
       "category": "Sales"
     },
@@ -62,7 +65,8 @@
       "vendor": "Halcyon Grid",
       "products": [
         "Halcyon Observability",
-        "Halcyon Log Vault"
+        "Halcyon Log Vault",
+        "Halcyon Synthetics"
       ],
       "category": "Engineering"
     },
@@ -70,7 +74,8 @@
       "vendor": "Pennant Analytics",
       "products": [
         "Pennant BI Server",
-        "Pennant Viewer"
+        "Pennant Viewer",
+        "Pennant Data Prep"
       ],
       "category": "Data"
     },
@@ -78,7 +83,8 @@
       "vendor": "Voxmere",
       "products": [
         "Voxmere Meetings",
-        "Voxmere Phone"
+        "Voxmere Phone",
+        "Voxmere Rooms"
       ],
       "category": "Collaboration"
     },
@@ -86,7 +92,8 @@
       "vendor": "Ironbark Security",
       "products": [
         "Ironbark Endpoint",
-        "Ironbark Identity Guard"
+        "Ironbark Identity Guard",
+        "Ironbark Vault"
       ],
       "category": "Security"
     },
@@ -94,6 +101,7 @@
       "vendor": "Kestrelware",
       "products": [
         "Kestrel Backup",
+        "Kestrel Backup (Facilities)",
         "Kestrel Archive"
       ],
       "category": "Infrastructure"
@@ -101,7 +109,8 @@
     {
       "vendor": "Lumenfold",
       "products": [
-        "Lumenfold Design Suite"
+        "Lumenfold Design Suite",
+        "Lumenfold Design Suite (Marketing)"
       ],
       "category": "Creative"
     },
@@ -132,7 +141,8 @@
       "vendor": "Marrowstone Data",
       "products": [
         "Marrowstone Warehouse",
-        "Marrowstone Pipelines"
+        "Marrowstone Pipelines",
+        "Marrowstone Catalog"
       ],
       "category": "Data"
     },
@@ -140,7 +150,8 @@
       "vendor": "Wrenfield Systems",
       "products": [
         "Wrenfield ITSM",
-        "Wrenfield Asset Discovery"
+        "Wrenfield Asset Discovery",
+        "Wrenfield Patch Manager"
       ],
       "category": "IT"
     },
@@ -171,7 +182,8 @@
       "vendor": "Tamarind Cloud",
       "products": [
         "Tamarind Compute",
-        "Tamarind Object Storage"
+        "Tamarind Object Storage",
+        "Tamarind Backup Vault"
       ],
       "category": "Infrastructure"
     },
@@ -194,7 +206,8 @@
     {
       "vendor": "Bellwether Stats",
       "products": [
-        "Bellwether Statistical Desktop"
+        "Bellwether Statistical Desktop",
+        "Bellwether Statistical Desktop (Research)"
       ],
       "category": "Research"
     },
@@ -239,7 +252,8 @@
       "vendor": "Mossgate",
       "products": [
         "Mossgate Code Hosting",
-        "Mossgate CI Minutes"
+        "Mossgate CI Minutes",
+        "Mossgate Package Registry"
       ],
       "category": "Engineering"
     },

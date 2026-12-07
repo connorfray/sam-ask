@@ -2,10 +2,11 @@
   {
     "id": "LF-001",
     "customer": "Larkfield Group",
+    "title": "Pennant BI Server (Research)",
     "vendor": "Pennant Analytics",
     "product": "Pennant BI Server",
     "category": "Data",
-    "department": "Data and Analytics",
+    "department": "Research",
     "reseller": null,
     "metric": "named user",
     "term_start_date": "2026-07-01",
@@ -21,15 +22,16 @@
     "uplift_cap_percent": 5,
     "quoted_unit_price": 259.2,
     "proposed_renewal_price": 129600,
-    "notes": "Plain case. Over-deployed by 40 users and the renewal quote is 8% up against a 5% cap."
+    "notes": "The Research department's own contract, separate from the company-wide one. Plain case. Over-deployed by 40 users and the renewal quote is 8% up against a 5% cap."
   },
   {
     "id": "LF-002",
     "customer": "Larkfield Group",
+    "title": "Wrenfield ITSM (Field Operations)",
     "vendor": "Wrenfield Systems",
     "product": "Wrenfield ITSM",
     "category": "IT",
-    "department": "Customer Care",
+    "department": "Field Operations",
     "reseller": "Corvane Licensing",
     "metric": "agent",
     "term_start_date": "2025-04-01",
@@ -45,15 +47,16 @@
     "uplift_cap_percent": 3,
     "quoted_unit_price": 780.3,
     "proposed_renewal_price": 93636,
-    "notes": "Leap year. The notice deadline lands on 29 February 2028. Deployment matches entitlement."
+    "notes": "The Field Operations department's own contract, separate from the company-wide one. Leap year. The notice deadline lands on 29 February 2028. Deployment matches entitlement."
   },
   {
     "id": "LF-003",
     "customer": "Larkfield Group",
+    "title": "Ironbark Endpoint (Field Operations)",
     "vendor": "Ironbark Security",
     "product": "Ironbark Endpoint",
     "category": "Security",
-    "department": "Security",
+    "department": "Field Operations",
     "reseller": "Meridian Stack Partners",
     "metric": "device",
     "term_start_date": "2026-06-01",
@@ -69,11 +72,12 @@
     "uplift_cap_percent": 4,
     "quoted_unit_price": 37.08,
     "proposed_renewal_price": 74160,
-    "notes": "Deadline falls on a Saturday, and the prior business day is in the month before. Under-deployed by 150 devices."
+    "notes": "The Field Operations department's own contract, separate from the company-wide one. Deadline falls on a Saturday, and the prior business day is in the month before. Under-deployed by 150 devices."
   },
   {
     "id": "LF-004",
     "customer": "Larkfield Group",
+    "title": "Quillstream Sign (Legal)",
     "vendor": "Quillstream",
     "product": "Quillstream Sign",
     "category": "Productivity",
@@ -93,15 +97,16 @@
     "uplift_cap_percent": 7,
     "quoted_unit_price": 162,
     "proposed_renewal_price": 48600,
-    "notes": "Deadline falls on a Sunday. Flat renewal quote that matches the contracted discount."
+    "notes": "The Legal department's own contract, separate from the company-wide one. Deadline falls on a Sunday. Flat renewal quote that matches the contracted discount."
   },
   {
     "id": "LF-005",
     "customer": "Larkfield Group",
+    "title": "Marrowstone Warehouse (Research)",
     "vendor": "Marrowstone Data",
     "product": "Marrowstone Warehouse",
     "category": "Data",
-    "department": "Data and Analytics",
+    "department": "Research",
     "reseller": null,
     "metric": "core",
     "term_start_date": "2026-03-01",
@@ -117,15 +122,16 @@
     "uplift_cap_percent": 5,
     "quoted_unit_price": 924,
     "proposed_renewal_price": 59136,
-    "notes": "Term ends on the last day of February in a non-leap year. Deadline is in the prior calendar year. Over-deployed and over the cap."
+    "notes": "The Research department's own contract, separate from the company-wide one. Term ends on the last day of February in a non-leap year. Deadline is in the prior calendar year. Over-deployed and over the cap."
   },
   {
     "id": "LF-006",
     "customer": "Larkfield Group",
-    "vendor": "Runehall",
-    "product": "Runehall Password Manager",
-    "category": "Security",
-    "department": "Security",
+    "title": "Welkin Virtual Desktops (Customer Care)",
+    "vendor": "Welkin Sky",
+    "product": "Welkin Virtual Desktops",
+    "category": "Infrastructure",
+    "department": "Customer Care",
     "reseller": "Fennick Software Supply",
     "metric": "named user",
     "term_start_date": "2027-01-01",
@@ -141,15 +147,16 @@
     "uplift_cap_percent": null,
     "quoted_unit_price": 66,
     "proposed_renewal_price": 66000,
-    "notes": "No auto-renewal, no uplift cap and no contracted discount. The renewal quote is above list price."
+    "notes": "The Customer Care department's own contract, separate from the company-wide one. No auto-renewal, no uplift cap and no contracted discount. The renewal quote is above list price."
   },
   {
     "id": "LF-007",
     "customer": "Larkfield Group",
+    "title": "Ironbark Identity Guard (Customer Care)",
     "vendor": "Ironbark Security",
     "product": "Ironbark Identity Guard",
     "category": "Security",
-    "department": "Security",
+    "department": "Customer Care",
     "reseller": "Meridian Stack Partners",
     "metric": "named user",
     "term_start_date": "2025-11-01",
@@ -165,15 +172,16 @@
     "uplift_cap_percent": 0,
     "quoted_unit_price": 91.8,
     "proposed_renewal_price": 36720,
-    "notes": "Zero cap (price hold). Any increase at all is over the cap."
+    "notes": "The Customer Care department's own contract, separate from the company-wide one. Zero cap (price hold). Any increase at all is over the cap."
   },
   {
     "id": "LF-008",
     "customer": "Larkfield Group",
+    "title": "Brightwater Payroll (People Operations)",
     "vendor": "Brightwater Software",
-    "product": "Brightwater ERP Cloud",
+    "product": "Brightwater Payroll",
     "category": "Finance",
-    "department": "Finance",
+    "department": "People Operations",
     "reseller": null,
     "metric": "named user",
     "term_start_date": "2024-12-01",
@@ -189,17 +197,18 @@
     "uplift_cap_percent": null,
     "quoted_unit_price": 1840.8,
     "proposed_renewal_price": 138060,
-    "notes": "No uplift cap in the contract, and the quote is 18% up. Long notice period."
+    "notes": "The People Operations department's own contract, separate from the company-wide one. No uplift cap in the contract, and the quote is 18% up. Long notice period."
   },
   {
     "id": "LF-009",
     "customer": "Larkfield Group",
-    "vendor": "Voxmere",
-    "product": "Voxmere Meetings",
-    "category": "Collaboration",
-    "department": "Engineering",
+    "title": "Driftline Route Planner (Field Operations)",
+    "vendor": "Driftline",
+    "product": "Driftline Route Planner",
+    "category": "Operations",
+    "department": "Field Operations",
     "reseller": "Corvane Licensing",
-    "metric": "host",
+    "metric": "vehicle",
     "term_start_date": "2026-09-01",
     "term_end_date": "2027-08-31",
     "auto_renew": true,
@@ -213,15 +222,16 @@
     "uplift_cap_percent": 5,
     "quoted_unit_price": 180,
     "proposed_renewal_price": 144000,
-    "notes": "Heavy shelfware: 370 unused hosts. The quote is a price decrease and beats the contracted discount."
+    "notes": "The Field Operations department's own contract, separate from the company-wide one. Heavy shelfware: 370 unused vehicles. The quote is a price decrease and beats the contracted discount."
   },
   {
     "id": "LF-010",
     "customer": "Larkfield Group",
+    "title": "Halcyon Observability (Data and Analytics)",
     "vendor": "Halcyon Grid",
     "product": "Halcyon Observability",
     "category": "Engineering",
-    "department": "Engineering",
+    "department": "Data and Analytics",
     "reseller": null,
     "metric": "host",
     "term_start_date": "2026-08-01",
@@ -237,17 +247,18 @@
     "uplift_cap_percent": 3,
     "quoted_unit_price": 194.67,
     "proposed_renewal_price": 48667.5,
-    "notes": "Zero days of notice, so the deadline is the term end date itself, which is a Saturday. The quote is exactly at the cap."
+    "notes": "The Data and Analytics department's own contract, separate from the company-wide one. Zero days of notice, so the deadline is the term end date itself, which is a Saturday. The quote is exactly at the cap."
   },
   {
     "id": "LF-011",
     "customer": "Larkfield Group",
-    "vendor": "Sablepoint",
-    "product": "Sablepoint Learning",
-    "category": "People",
-    "department": "People Operations",
+    "title": "Glasswing Forms (Research)",
+    "vendor": "Glasswing Labs",
+    "product": "Glasswing Forms",
+    "category": "Research",
+    "department": "Research",
     "reseller": null,
-    "metric": "employee",
+    "metric": "named user",
     "term_start_date": "2027-01-01",
     "term_end_date": "2027-12-31",
     "auto_renew": false,
@@ -261,15 +272,16 @@
     "uplift_cap_percent": 5,
     "quoted_unit_price": null,
     "proposed_renewal_price": null,
-    "notes": "Nothing entitled, but 25 employees are using the add-on. Priced in the contract but never bought, so there is no renewal quote yet."
+    "notes": "The Research department's own contract, separate from the company-wide one. Nothing entitled, but 25 researchers are using it. Priced in the contract but never bought, so there is no renewal quote yet."
   },
   {
     "id": "LF-012",
     "customer": "Larkfield Group",
+    "title": "Kestrel Archive (Legal)",
     "vendor": "Kestrelware",
     "product": "Kestrel Archive",
     "category": "Infrastructure",
-    "department": "Engineering",
+    "department": "Legal",
     "reseller": "Corvane Licensing",
     "metric": "terabyte",
     "term_start_date": "2026-04-16",
@@ -285,15 +297,16 @@
     "uplift_cap_percent": 2.5,
     "quoted_unit_price": 44.83,
     "proposed_renewal_price": 67245,
-    "notes": "Prices that need rounding to cents, a fractional cap and a fractional discount. The quote is just inside the cap."
+    "notes": "The Legal department's own contract, separate from the company-wide one. Prices that need rounding to cents, a fractional cap and a fractional discount. The quote is just inside the cap."
   },
   {
     "id": "LF-013",
     "customer": "Larkfield Group",
-    "vendor": "Lumenfold",
-    "product": "Lumenfold Design Suite",
-    "category": "Creative",
-    "department": "Marketing",
+    "title": "Copperleaf Viewer (Engineering)",
+    "vendor": "Copperleaf Works",
+    "product": "Copperleaf Viewer",
+    "category": "Engineering",
+    "department": "Engineering",
     "reseller": "Fennick Software Supply",
     "metric": "named user",
     "term_start_date": "2027-03-01",
@@ -309,17 +322,18 @@
     "uplift_cap_percent": 6,
     "quoted_unit_price": 584.5,
     "proposed_renewal_price": 26302.5,
-    "notes": "Term ends on a leap day. Over-deployed by 16 seats and the quote is over the cap."
+    "notes": "The Engineering department's own contract, separate from the company-wide one. Term ends on a leap day. Over-deployed by 16 seats and the quote is over the cap."
   },
   {
     "id": "LF-014",
     "customer": "Larkfield Group",
-    "vendor": "Quartzline",
-    "product": "Quartzline Database Enterprise",
+    "title": "Tamarind Backup Vault (Engineering)",
+    "vendor": "Tamarind Cloud",
+    "product": "Tamarind Backup Vault",
     "category": "Infrastructure",
     "department": "Engineering",
     "reseller": null,
-    "metric": "core",
+    "metric": "protected server",
     "term_start_date": "2025-02-01",
     "term_end_date": "2028-01-31",
     "auto_renew": true,
@@ -333,15 +347,16 @@
     "uplift_cap_percent": 10,
     "quoted_unit_price": 2021.25,
     "proposed_renewal_price": 64680,
-    "notes": "Very long notice period that reaches back across a year boundary. The quote is within the cap."
+    "notes": "The Engineering department's own contract, separate from the company-wide one. Very long notice period that reaches back across a year boundary. The quote is within the cap."
   },
   {
     "id": "LF-015",
     "customer": "Larkfield Group",
+    "title": "Tessaly Service Hub (Customer Care)",
     "vendor": "Tessaly",
-    "product": "Tessaly CRM",
+    "product": "Tessaly Service Hub",
     "category": "Sales",
-    "department": "Sales",
+    "department": "Customer Care",
     "reseller": null,
     "metric": "named user",
     "term_start_date": "2026-04-01",
@@ -357,6 +372,6 @@
     "uplift_cap_percent": 3,
     "quoted_unit_price": 52.8,
     "proposed_renewal_price": 158400,
-    "notes": "Deadline falls on a Saturday. Large over-deployment and a quote that is 10% up against a 3% cap."
+    "notes": "The Customer Care department's own contract, separate from the company-wide one. Deadline falls on a Saturday. Large over-deployment and a quote that is 10% up against a 3% cap."
   }
 ]

@@ -161,7 +161,9 @@ describe("base URL and path checks", () => {
     assert.equal(fromEnv.timeoutMs, 1500);
     assert.equal(fromEnv.daybook.requireProfile, undefined);
     assert.equal(appsConfigFromEnv({ SAM_DAYBOOK_REQUIRE_PROFILE: "demo" }).daybook.requireProfile, "demo");
-    assert.equal(appsConfigFromEnv({}).runway.pingPath, "/api/status");
+    assert.equal(appsConfigFromEnv({}).runway.pingPath, "/api/ping");
+    assert.equal(appsConfigFromEnv({}).runway.pingFallbackPath, "/api/status");
+    assert.equal(appsConfigFromEnv({ SAM_RUNWAY_REQUIRE_PROFILE: "demo" }).runway.requireProfile, "demo");
     const defaults = appsConfigFromEnv({});
     assert.equal(defaults.runway.baseUrl, "http://127.0.0.1:8765");
     assert.equal(defaults.daybook.baseUrl, "http://127.0.0.1:8770");
@@ -177,7 +179,7 @@ describe("the six app calls against the mock", () => {
     assert.equal(r.http_status, 200);
     assert.deepEqual(
       seen.map((s) => s.url),
-["/api/status", "/api/title?q=Pennant+BI&section=price_history&level=full"],
+["/api/ping", "/api/title?q=Pennant+BI&section=price_history&level=full"],
     );
     assert.deepEqual((r.data as { query: unknown }).query, { q: "Pennant BI", section: "price_history", level: "full" });
   });
@@ -299,7 +301,7 @@ describe("profile guard", () => {
     const r = await daybookRadar(config);
     assert.equal(r.app_profile, "demo");
     const runway = await runwayTitles(config);
-    assert.equal(runway.app_profile, null);
+    assert.equal(runway.app_profile, "demo");
   });
 
   test("a required profile that matches lets the request through", async () => {
@@ -326,6 +328,38 @@ describe("profile guard", () => {
   });
 });
 
+describe("SAM Runway ping fallback", () => {
+  test("an app with no /api/ping is reached through the fallback, which names no profile", async () => {
+    const old: AppsConfig = {
+      ...config,
+      runway: { ...config.runway, pingPath: "/api/no-ping-here", pingFallbackPath: "/api/status" },
+    };
+    const r = await runwayTitles(old);
+    assert.equal(r.ok, true);
+    assert.equal(r.app_profile, null);
+    assert.deepEqual(seen.map((s) => s.url), ["/api/no-ping-here", "/api/status", "/api/titles"]);
+  });
+
+  test("a required profile refuses an app reached only through the fallback", async () => {
+    const old: AppsConfig = {
+      ...config,
+      runway: { ...config.runway, pingPath: "/api/no-ping-here", pingFallbackPath: "/api/status", requireProfile: "demo" },
+    };
+    const r = await runwayTitle(old, { q: "Pennant" });
+    assert.equal(r.outcome, "refused");
+    assert.match(r.message, /profile "unknown"/);
+    assert.equal(seen.some((s) => s.url.startsWith("/api/title")), false);
+  });
+
+  test("the fallback is used only on 404, and both missing means not running", async () => {
+    const none: AppsConfig = {
+      ...config,
+      runway: { ...config.runway, pingPath: "/api/no-ping-here", pingFallbackPath: "/api/also-missing" },
+    };
+    assert.equal((await runwayTitles(none)).outcome, "not_running");
+  });
+});
+
 describe("when things go wrong", () => {
   test("app not running: a clear result and no further request", async () => {
     const r = await runwayTitle(deadConfig, { q: "Pennant" });
@@ -340,7 +374,10 @@ describe("when things go wrong", () => {
   });
 
   test("ping answers with an error: treated as not running, and the real request is not sent", async () => {
-    const noPing: AppsConfig = { ...config, runway: { ...config.runway, pingPath: "/api/no-such-ping" } };
+    const noPing: AppsConfig = {
+      ...config,
+      runway: { ...config.runway, pingPath: "/api/no-such-ping", pingFallbackPath: undefined },
+    };
     const r = await runwayTitles(noPing);
     assert.equal(r.outcome, "not_running");
     assert.deepEqual(seen.map((s) => s.url), ["/api/no-such-ping"]);
@@ -389,7 +426,7 @@ describe("when things go wrong", () => {
     assert.equal(plain.data, TRICK);
     // Nothing but the ping and the one request went out: the text was not acted on.
     assert.deepEqual(seen.map((s) => `${s.method} ${s.url}`), [
-      "GET /api/status",
+      "GET /api/ping",
       "GET /api/title?q=Pennant",
       "GET /api/ping",
       "GET /api/text",

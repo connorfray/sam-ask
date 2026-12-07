@@ -55,10 +55,10 @@ export function createServer(ctx: ToolContext, options: ServerOptions = {}): Mcp
     {
       title: "List contracts",
       description:
-        "List the synthetic contract records with id, vendor, product, term end date, auto-renew flag, " +
+        "List the synthetic contract records with id, title, vendor, product, term end date, auto-renew flag, " +
         "notice period and annual price. Optional filters.",
       inputSchema: z.object({
-        search: z.string().optional().describe("Keep only contracts whose vendor or product contains this text"),
+        search: z.string().optional().describe("Keep only contracts whose title, vendor or product contains this text"),
         auto_renew: z.boolean().optional().describe("Keep only contracts with this auto-renew setting"),
       }),
       outputSchema: z.object({
@@ -66,6 +66,7 @@ export function createServer(ctx: ToolContext, options: ServerOptions = {}): Mcp
         contracts: z.array(
           z.object({
             id: z.string(),
+            title: z.string(),
             vendor: z.string(),
             product: z.string(),
             term_end_date: z.string(),

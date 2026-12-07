@@ -44,6 +44,23 @@ describe("contract data", () => {
     }
   });
 
+  test("no contract is a title on the shared demo tracker, so SAM Ask never gives a second set of facts", () => {
+    const portfolio = JSON.parse(readFileSync(new URL("../data/portfolio.json", import.meta.url), "utf8")) as {
+      company: string;
+      titles: Array<{ title: string; product: string; department: string | null }>;
+    };
+    assert.equal(portfolio.company, "Larkfield Group");
+    const trackerTitles = new Set(portfolio.titles.map((t) => t.title.toLowerCase()));
+    for (const c of contracts) {
+      assert.ok(!trackerTitles.has(c.title.toLowerCase()), `${c.id}: "${c.title}" is a tracker title`);
+      // Every SAM Ask contract is a department's own contract. A plain product
+      // name could be a title SAM Runway knows from another source (ServiceNow,
+      // untracked spend), even when the tracker does not carry it.
+      assert.equal(c.title, `${c.product} (${c.department})`, `${c.id}: title is the product with the owning department`);
+    }
+    assert.equal(new Set(contracts.map((c) => c.title)).size, contracts.length, "titles are unique");
+  });
+
   test("every record is internally consistent", () => {
     for (const c of contracts) {
       assert.equal(
@@ -115,6 +132,13 @@ describe("list_contracts and get_contract", () => {
       ["LF-006", "LF-011"],
     );
     assert.equal(listContracts(ctx, { search: "no such vendor" }).count, 0);
+  });
+
+  test("search matches the title too", () => {
+    assert.deepEqual(
+      listContracts(ctx, { search: "(legal)" }).contracts.map((c) => c.id),
+      ["LF-004", "LF-012"],
+    );
   });
 
   test("gets one contract, ignoring case and spaces in the id", () => {

@@ -69,7 +69,7 @@ function need<T>(direct: T | undefined, fromContract: T | undefined, argName: st
 // ---------- list_contracts and get_contract ----------
 
 export interface ListContractsArgs {
-  /** Keep only contracts whose vendor or product contains this text. */
+  /** Keep only contracts whose title, vendor or product contains this text. */
   search?: string;
   /** Keep only contracts with this auto-renew setting. */
   auto_renew?: boolean;
@@ -77,6 +77,7 @@ export interface ListContractsArgs {
 
 export interface ContractSummary {
   id: string;
+  title: string;
   vendor: string;
   product: string;
   term_end_date: string;
@@ -93,10 +94,15 @@ export function listContracts(
   const contracts = ctx.contracts
     .filter((c) => args.auto_renew === undefined || c.auto_renew === args.auto_renew)
     .filter(
-      (c) => !search || c.vendor.toLowerCase().includes(search) || c.product.toLowerCase().includes(search),
+      (c) =>
+        !search ||
+        c.title.toLowerCase().includes(search) ||
+        c.vendor.toLowerCase().includes(search) ||
+        c.product.toLowerCase().includes(search),
     )
     .map((c) => ({
       id: c.id,
+      title: c.title,
       vendor: c.vendor,
       product: c.product,
       term_end_date: c.term_end_date,

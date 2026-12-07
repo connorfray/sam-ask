@@ -60,6 +60,7 @@ Six more tools read from SAM Runway and SAM Daybook. They are off by default. Se
 
 ```
 data/company.json     The fictional company: departments, vendors, products, resellers
+data/portfolio.json   The shared demo portfolio, copied unchanged from SAM Runway (used by a test)
 data/contracts.json   15 synthetic contract records for that company
 src/rules.ts          Business rules in one place (weekend days, fiscal year start, thresholds, and so on)
 src/math.ts           Renewal math. Pure functions, no file access, no clock, no MCP code
@@ -181,8 +182,8 @@ The rules these tools follow are fixed in `src/apps.ts`:
 
 - Read only. They send GET requests and nothing else. There is no code that can POST, PATCH, PUT or DELETE.
 - This computer only. The address must be plain http on 127.0.0.1. Any other host, including `localhost` and other machines on the network, is refused before a request is made. Redirects are refused too.
-- Ping first. Each call checks that the app is up (`/api/ping` on SAM Daybook, `/api/status` on SAM Runway, which has no ping route). If nothing answers, the tool returns a clear "app is not running" result and sends nothing else.
-- Profile guard. SAM Daybook says in its ping which profile it is running (`real`, `demo`). Every result reports it as `app_profile`. Set `SAM_DAYBOOK_REQUIRE_PROFILE` and any other profile is refused before anything is read.
+- Ping first. Each call checks `/api/ping` on the app. For an older copy of SAM Runway with no ping route, `/api/status` is tried instead (only on a 404). If nothing answers, the tool returns a clear "app is not running" result and sends nothing else.
+- Profile guard. Both apps say in their ping which profile they are running (`real` or `demo`). Every result reports it as `app_profile`. Set `SAM_RUNWAY_REQUIRE_PROFILE` or `SAM_DAYBOOK_REQUIRE_PROFILE` and any other profile is refused before anything is read. A SAM Runway reached through the `/api/status` fallback names no profile, so a required profile refuses it.
 - Data, not instructions. Whatever the app returns is handed back as data. Text inside a note or a title is never treated as a command.
 
 Settings, all optional:
@@ -191,12 +192,13 @@ Settings, all optional:
 | --- | --- | --- |
 | `SAM_RUNWAY_URL` | `http://127.0.0.1:8765` | Where SAM Runway listens |
 | `SAM_DAYBOOK_URL` | `http://127.0.0.1:8770` | Where SAM Daybook listens |
-| `SAM_RUNWAY_PING_PATH` | `/api/status` | Path that answers when SAM Runway is up |
+| `SAM_RUNWAY_PING_PATH` | `/api/ping` | Path that answers when SAM Runway is up (`/api/status` is the fallback on a 404) |
+| `SAM_RUNWAY_REQUIRE_PROFILE` | not set | Only read SAM Runway when it runs this profile, for example `demo` |
 | `SAM_DAYBOOK_PING_PATH` | `/api/ping` | Path that answers when SAM Daybook is up |
 | `SAM_DAYBOOK_REQUIRE_PROFILE` | not set | Only read SAM Daybook when it runs this profile, for example `demo` |
 | `SAM_ASK_APP_TIMEOUT_MS` | `5000` | How long to wait for an app |
 
-The default SAM Daybook address is the one a normal install uses, so out of the box the tools read your own Daybook. To point SAM Ask at the demo, set `SAM_DAYBOOK_URL` to `http://127.0.0.1:8791` and `SAM_DAYBOOK_REQUIRE_PROFILE` to `demo`.
+The default SAM Daybook address is the one a normal install uses, so out of the box the tools read your own Daybook. To point SAM Ask at the demos, set `SAM_DAYBOOK_URL` to `http://127.0.0.1:8791`, and set both `SAM_RUNWAY_REQUIRE_PROFILE` and `SAM_DAYBOOK_REQUIRE_PROFILE` to `demo`.
 
 `daybook_vendor_record` takes a vendor name or a category id. With a name, it looks the id up in the app's own category list first.
 
@@ -480,36 +482,36 @@ A term end date of 2026-12-31 is still on the list, but the current term already
 
 These three questions need more than one source. The output is real: it was captured by `npm run integration`, which starts SAM Ask with the app tools on and calls it over stdio while the demo copies of SAM Runway and SAM Daybook are running. The full run, with every reply in full, is in [examples/integration-output.txt](examples/integration-output.txt). Folder paths on the recording computer are masked.
 
-Both demos place their dates relative to the day they are generated. This run was captured when "today" in the demos was 2026-12-07.
-
-One thing to know before reading them: the two demos are generated separately. They share Larkfield's vendors and title names, but not the facts about each title, so the same title can show a different term or price in each app. SAM Ask does not hide that. It reports each app's answer with its source, and example C shows such a disagreement.
+The two demos tell one story. SAM Runway's demo generator writes the portfolio (`portfolio.json`), and SAM Daybook builds its tracker, notes and vendor folders from a byte-identical copy, so a title has the same term end, notice date, amount and status in both. Both place their dates relative to the day they are built. This run was captured when "today" in the demos was 2026-12-07.
 
 ### A. What is due in the next 30 days, and what am I waiting on for those vendors?
 
-Two calls to SAM Daybook: `daybook_coming_up` with `{ "days": 30, "past": 14 }` for the dates, and `daybook_radar` for open tasks that are waiting on someone. The two are joined on the vendor's category id. This is an excerpt of the joined answer, laid out one item per line (the first six dates, and six of the waiting tasks for Quillstream, Northgate Ledger and Brightwater Software):
+Two calls to SAM Daybook: `daybook_coming_up` with `{ "days": 30, "past": 14 }` for the dates, and `daybook_radar` for open tasks that are waiting on someone. The script joins the two on the vendor's category id. This excerpt shows the first 8 of the 20 dates, one per line, and every waiting task for those vendors:
 
 ```json
 {
   "due_in_next_30_days": [
-    { "date": "2026-12-13", "what": "Quote expiry", "title": "Quillstream", "category_ids": [12] },
-    { "date": "2026-12-15", "what": "Non-renewal notice by", "title": "Quillstream Docs Enterprise", "category_ids": [12] },
-    { "date": "2026-12-16", "what": "Payment due", "title": "Northgate", "category_ids": [8] },
-    { "date": "2026-12-17", "what": "Term ends", "title": "Northgate Expense", "category_ids": [8] },
-    { "date": "2026-12-19", "what": "True-up report", "title": "Brightwater", "category_ids": [1] },
-    { "date": "2026-12-22", "what": "Non-renewal notice by", "title": "Kestrel Backup", "category_ids": [] }
+    { "date": "2026-12-12", "what": "Term ends", "title": "Wrenfield Asset Discovery", "category_ids": [44] },
+    { "date": "2026-12-15", "what": "Non-renewal notice by", "title": "Ironbark Endpoint", "category_ids": [19] },
+    { "date": "2026-12-15", "what": "Term ends", "title": "Northgate Procure", "category_ids": [26] },
+    { "date": "2026-12-16", "what": "Quote expiry", "title": "Halcyon Grid", "category_ids": [16] },
+    { "date": "2026-12-18", "what": "Quote expiry", "title": "Tamarind Cloud", "category_ids": [38] },
+    { "date": "2026-12-19", "what": "Quote expiry", "title": "Brightwater Software", "category_ids": [4] },
+    { "date": "2026-12-19", "what": "Term ends", "title": "Copperleaf CAD", "category_ids": [8] },
+    { "date": "2026-12-21", "what": "Non-renewal notice by", "title": "Sablepoint HRIS", "category_ids": [34] }
   ],
   "waiting_on_for_those_vendors": [
-    { "task": "Send the reconciled count to Sofia and ask for a revised quote", "waiting_on": "Sofia Marchetti", "waiting_since": "2026-11-30", "due": "2026-12-06", "category_ids": [1] },
-    { "task": "Confirm the e-signature retirement date with Marcus", "waiting_on": "Marcus Oyelaran", "waiting_since": "2026-12-04", "due": "2026-12-08", "category_ids": [12] },
-    { "task": "Ask Tomas whether a 3 year term fits the finance roadmap", "waiting_on": "Tomas Reyes", "waiting_since": "2026-12-07", "due": "2026-12-09", "category_ids": [1] },
-    { "task": "Send the signed order form to Priya for the PO", "waiting_on": "Priya Raman", "waiting_since": "2026-12-04", "due": "2026-12-14", "category_ids": [12] },
-    { "task": "Get the PO request in before the term ends", "waiting_on": "Priya Raman", "waiting_since": "2026-12-07", "due": "2026-12-21", "category_ids": [1] },
-    { "task": "Ask Rafael whether Corvane can hold the 36 month price to month end", "waiting_on": "Rafael Dominguez", "waiting_since": "2026-11-26", "due": null, "category_ids": [12] }
+    { "task": "Ask Bram for the sizing review before agreeing a tier", "waiting_on": "Bram de Vries", "waiting_since": "2026-12-03", "due": "2026-12-09", "category_ids": [16] },
+    { "task": "Ask Tomas whether a three year term fits the finance roadmap", "waiting_on": "Tomas Reyes", "waiting_since": "2026-12-04", "due": "2026-12-09", "category_ids": [4] },
+    { "task": "Get Marcus's go-ahead on the new commitment", "waiting_on": "Marcus Oyelaran", "waiting_since": "2026-12-04", "due": "2026-12-10", "category_ids": [38] },
+    { "task": "Get the signed security addendum back from Elena", "waiting_on": "Elena Brandt", "waiting_since": "2026-12-02", "due": "2026-12-11", "category_ids": [44] },
+    { "task": "Send Priya the Endpoint renewal decision", "waiting_on": "Priya Raman", "waiting_since": "2026-12-03", "due": "2026-12-14", "category_ids": [19] },
+    { "task": "Ask Sofia whether the 6 percent cap carries past a three year term", "waiting_on": "Sofia Marchetti", "waiting_since": "2026-11-17", "due": null, "category_ids": [4] }
   ]
 }
 ```
 
-Category 12 is Quillstream, 8 is Northgate Ledger and 1 is Brightwater Software. So the Quillstream notice date on 2026-12-15 has three open threads behind it, each with a named person and a date since when.
+The category ids are SAM Daybook's: 44 is Wrenfield Systems, 19 Ironbark Security, 26 Northgate Ledger, 16 Halcyon Grid, 38 Tamarind Cloud, 4 Brightwater Software, 8 Copperleaf Works and 34 Sablepoint. So the Ironbark Endpoint notice date on 2026-12-15 has a decision waiting on Priya Raman, due the day before it.
 
 ### B. What are we paying for Tessaly CRM, and is the change from last year a price change?
 
@@ -578,42 +580,58 @@ A 2.2% rise is well inside the limits, so it counts as a price change and stays 
 
 The FY27 share, 168,657.53, is the same figure SAM Runway shows as this title's current fiscal year spend (`sn_spend_cur_fy` in its reply). Two programs written separately, applying the same by-days rule, agree to the cent.
 
-### C. A notice date has passed. Is it really overdue?
+### C. What is the nearest notice date, is it still open, and do the two apps agree on it?
 
-`daybook_coming_up` lists a past-due item:
+The script takes the nearest notice date from `daybook_coming_up`. It prefers one that has already passed; on this build day none had, so it took the next one:
 
 ```
-From daybook_coming_up: "Non-renewal notice by" for Brightwater ERP Cloud was 2026-12-03. The feed is as of 2026-12-07.
+From daybook_coming_up: "Non-renewal notice by" for Ironbark Endpoint is 2026-12-15. The feed is as of 2026-12-07.
 ```
 
 `date_status` judges it against today and the feed's as-of date:
 
 ```json
 {
-  "date": "2026-12-03",
+  "date": "2026-12-15",
   "today": "2026-12-07",
   "as_of": "2026-12-07",
   "record_open": true,
-  "days_from_today": -4,
-  "days_from_as_of": -4,
-  "is_past": true,
-  "status": "past_at_last_update",
-  "label": "past at last update",
-  "overdue_signal": true,
-  "summary": "The date was already 4 day(s) past when the source was last updated on 2026-12-07, and the record is still open. This is a real overdue signal."
+  "days_from_today": 8,
+  "days_from_as_of": 8,
+  "is_past": false,
+  "status": "soon",
+  "label": "soon",
+  "overdue_signal": false,
+  "summary": "The date is 8 day(s) away, which counts as soon."
 }```
 
-The feed was refreshed today and still shows the date as open, so this is not a stale list: it is a real overdue signal. Asking SAM Runway about the same title with `runway_title` gives a second opinion:
+`runway_title` asks SAM Runway about the same title, and the script compares the two notice dates:
 
 ```
-SAM Runway's view of the same title: status "Within 60 days", term end 2027-01-26, notice required "Yes".
+SAM Runway's view of the same title: notice by 2026-12-15, term end 2027-02-13, status "Within 90 days", PO issued "no". The two apps agree on the notice date.
 ```
 
-Here the two demos disagree (SAM Daybook's tracker has this term ending 2026-12-31, SAM Runway's has 2027-01-26). In real use both apps read the same tracker, so a disagreement like this would itself be a finding. In the demos it comes from the two data sets being generated separately.
+Then `deadline_state` applies the Done rules with SAM Runway's facts: no PO, not marked as not renewing, and the term in force is the one this notice belongs to.
+
+```json
+{
+  "deadline_date": "2026-12-15",
+  "today": "2026-12-07",
+  "deadline_type": "notice",
+  "source_kind": "tracker",
+  "days_from_today": 8,
+  "is_past": false,
+  "state": "open",
+  "reason": "still_open",
+  "caution": null,
+  "summary": "Open. 8 day(s) to go."
+}```
+
+Read together with example A: the notice is 8 days out, both apps agree on the date, nothing has settled it, and the decision it needs is the task waiting on Priya Raman. Had the date already passed, `date_status` would have said "past at last update" (the source was refreshed today and still shows it open), which is the real overdue signal; see worked example 4 for that rule on its own.
 
 ### Running the integration yourself
 
-The integration run is opt-in and is not part of `npm test`. Start both demo servers (each app's README has the steps: SAM Runway on its demo data on port 8765, SAM Daybook with `--profile demo` on port 8791), then:
+The integration run is opt-in and is not part of `npm test`. Build and start both demo servers as each app's README describes (SAM Runway: `tools\demo\make_demo.py`, then `server\app.py serve` on port 8765; SAM Daybook: `scripts\seed_demo.py --reset`, then `-m daybook --profile demo` on port 8791), then:
 
 ```powershell
 npm run build
@@ -623,7 +641,7 @@ npm run build
 npm run integration
 ```
 
-The script refuses to run unless SAM Daybook's ping says `"profile": "demo"` and every source SAM Runway has loaded sits in a folder named `demo`. It never reads a real profile. The addresses can be changed with `SAM_RUNWAY_DEMO_URL` and `SAM_DAYBOOK_DEMO_URL`.
+The script refuses to run unless both apps' `/api/ping` say `"profile": "demo"`, and also checks that every source SAM Runway has loaded sits in a folder named `demo`. It starts SAM Ask with `SAM_RUNWAY_REQUIRE_PROFILE=demo` and `SAM_DAYBOOK_REQUIRE_PROFILE=demo`, so every single call checks the profile again. It never reads a real profile. The addresses can be changed with `SAM_RUNWAY_DEMO_URL` and `SAM_DAYBOOK_DEMO_URL`.
 
 ## Edge cases covered by the tests
 
@@ -721,6 +739,7 @@ Data
 
 - In every record, the unit price is the list price less the contracted discount, the annual price is the unit price times the entitled quantity, and the proposed renewal price is the quoted unit price times the entitled quantity. A test checks this.
 - Because the list price is held flat in the sample data, any quote with a price increase also falls short of the contracted discount. In real life the list price often rises too, which is one of the ways a discount quietly erodes.
+- SAM Ask's 15 contracts are edge cases built for the math, not titles from the shared demo portfolio. So that SAM Ask never gives a second set of facts for a title SAM Runway and SAM Daybook already describe, each one is a department's own contract, named the way the tracker names those: "Product (Department)", for example `Kestrel Archive (Legal)`. A test checks that no contract title is on the portfolio in `data/portfolio.json`. When this was written, none was a title SAM Runway knew from any other source either (ServiceNow or untracked spend). For a tracker title, ask SAM Runway.
 
 This is a calculator, not legal advice. Real notice clauses vary (written form, delivery method, business days versus calendar days, who must receive it). Read the contract.
 
