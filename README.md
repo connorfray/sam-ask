@@ -27,8 +27,8 @@ SAM Ask is one of five linked projects that share the same fictional company, La
 - **SAM Runway** is a renewals dashboard that runs on your own computer. It shows what is coming up for renewal, what it costs and what needs a decision.
 - **SAM Daybook** is a daily notes app for the same work: tasks, vendor timelines and key dates.
 - **SAM Ask** (this repo) is the "ask" layer. It lets an AI model answer questions with real math and fixed rules, and it can read from Runway and Daybook when they are running.
-- **The seat cost calculator** models the cost of AI seat licences under different mixes of tiers.
-- **The model scorecard** compares AI models on SAM tasks.
+- **SAM Seat Calculator** models the cost of AI seat licences under different mixes of tiers.
+- **SAM Lab** compares a local AI model with Claude on contract clause extraction.
 
 Each project stands alone. Together they show one way of working: keep the data local, keep the rules written down, and let the model do the asking, not the arithmetic.
 
