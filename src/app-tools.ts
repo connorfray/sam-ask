@@ -26,6 +26,7 @@ const appResultSchema = z.object({
   ok: z.boolean().describe("True when the app answered and returned data"),
   running: z.boolean().describe("True when the app answered its ping"),
   outcome: z.enum(["ok", "not_running", "refused", "error"]),
+  app_profile: z.string().nullable().describe('Profile the app said it is running, for example "demo"'),
   url: z.string().nullable().describe("The URL that was asked for. null when nothing was sent"),
   http_status: z.number().nullable(),
   message: z.string(),
@@ -49,8 +50,11 @@ export function registerAppTools(server: McpServer, config: AppsConfig): void {
     {
       title: "SAM Runway: one title",
       description:
-        "Ask SAM Runway (the renewals dashboard) what it knows about one software title: status, dates, " +
-        "notice, prices and spend. Give a title or vendor name, or a title id." +
+        "Ask SAM Runway (the renewals dashboard) what it knows about one software title. An exact title name " +
+        'returns one record: "position" holds the key facts (status, term dates, notice, annual cost and where ' +
+        'each figure came from), followed by one block per source. A vendor name that fits several titles returns ' +
+        '"candidates" with ids such as r:tessaly_crm; ask again with that id. "data_as_of" says how fresh each ' +
+        "source is." +
         NOTE,
       inputSchema: z.object({
         q: z.string().optional().describe("A title or vendor name to look up"),
@@ -68,11 +72,17 @@ export function registerAppTools(server: McpServer, config: AppsConfig): void {
     "runway_titles",
     {
       title: "SAM Runway: list titles",
-      description: "Ask SAM Runway for a list of software titles, with optional filters." + NOTE,
+      description:
+        'Ask SAM Runway for a list of software titles, with optional filters. The reply is compact: "fields" ' +
+        'names the columns and each entry of "rows" is one title in that column order. Dollar figures are annual.' +
+        NOTE,
       inputSchema: z.object({
-        vendor: z.string().optional().describe("Keep titles from this vendor"),
-        kind: z.string().optional().describe("Keep titles of this kind"),
-        status: z.string().optional().describe("Keep titles with this renewal status"),
+        vendor: z.string().optional().describe("Keep titles whose name, vendor or reseller contains this"),
+        kind: z
+          .string()
+          .optional()
+          .describe("Keep titles of this kind: renewal, untracked, matrix-only, knowledge-only or servicenow-only"),
+        status: z.string().optional().describe('Keep titles whose status contains this, for example "PO Issued" or "Within 90"'),
         ends_from: date.optional().describe("Keep titles whose term ends on or after this date"),
         ends_to: date.optional().describe("Keep titles whose term ends on or before this date"),
         min_annual: z.number().min(0).optional().describe("Keep titles that cost at least this much a year"),
@@ -88,7 +98,11 @@ export function registerAppTools(server: McpServer, config: AppsConfig): void {
     "daybook_radar",
     {
       title: "SAM Daybook: radar",
-      description: "Ask SAM Daybook (the daily notes app) for its radar: the open work that needs attention." + NOTE,
+      description:
+        "Ask SAM Daybook (the daily notes app) for its radar: every open task, with its due date, who it is " +
+        'waiting on (waiting_name, waiting_since) and the category ids it belongs to. "counts" gives the totals ' +
+        "for open, overdue and waiting." +
+        NOTE,
       inputSchema: z.object({
         as_of: date.optional().describe("Show the radar as of this date. Defaults to today"),
       }),
@@ -102,7 +116,11 @@ export function registerAppTools(server: McpServer, config: AppsConfig): void {
     "daybook_coming_up",
     {
       title: "SAM Daybook: coming up",
-      description: "Ask SAM Daybook for the key dates that are coming up, and those that passed recently." + NOTE,
+      description:
+        "Ask SAM Daybook for the key dates that are coming up and those that passed recently: notice dates, " +
+        "term ends and other deadlines from the tracker and contract matrix, plus task due dates. Each item has " +
+        "a date, a label, a title, past_due and the category ids of the vendors it belongs to." +
+        NOTE,
       inputSchema: z.object({
         days: z.number().int().min(0).max(3660).optional().describe("How many days ahead to look. The app's default is 60"),
         past: z.number().int().min(0).max(3660).optional().describe("How many days back to look. The app's default is 14"),
@@ -118,11 +136,12 @@ export function registerAppTools(server: McpServer, config: AppsConfig): void {
     {
       title: "SAM Daybook: vendor record",
       description:
-        "Ask SAM Daybook for the full record of one vendor category: key dates, open tasks and the timeline " +
-        "of notes." +
+        "Ask SAM Daybook for the full record of one vendor: key dates, open and closed tasks, the timeline of " +
+        "notes and the people linked to it. Give the vendor's name, or its category id if already known." +
         NOTE,
       inputSchema: z.object({
-        category_id: z.string().describe("Id of the vendor category in SAM Daybook"),
+        vendor: z.string().optional().describe("The vendor's name, for example Tessaly"),
+        category_id: z.string().optional().describe("Id of the vendor category in SAM Daybook"),
       }),
       outputSchema: appResultSchema,
       annotations: READ_ONLY_LOCAL,
@@ -134,7 +153,10 @@ export function registerAppTools(server: McpServer, config: AppsConfig): void {
     "daybook_search",
     {
       title: "SAM Daybook: search notes",
-      description: "Search the notes in SAM Daybook." + NOTE,
+      description:
+        "Search SAM Daybook. The reply groups what matched: notes, tasks, categories (vendors and topics, with " +
+        "their ids) and people." +
+        NOTE,
       inputSchema: z.object({
         q: z.string().min(1).describe("Words to search for"),
         category: z.string().optional().describe("Keep results from this category id"),

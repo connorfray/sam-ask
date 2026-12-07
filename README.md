@@ -71,6 +71,7 @@ src/rule-tools.ts     MCP wiring for the judgement tools
 src/apps.ts           Read-only client for SAM Runway and SAM Daybook, with its safety rules
 src/app-tools.ts      MCP wiring for the app tools (only when turned on)
 src/index.ts          Starts the server on stdio
+scripts/integration.mjs  Opt-in run against the demo copies of the two apps
 test/                 Unit tests for the math, the rules, the tools, the data and the app client
                       (against a local mock server), plus end-to-end stdio tests
 scripts/exercise.mjs  A small MCP client that calls every tool on the built server
@@ -180,7 +181,8 @@ The rules these tools follow are fixed in `src/apps.ts`:
 
 - Read only. They send GET requests and nothing else. There is no code that can POST, PATCH, PUT or DELETE.
 - This computer only. The address must be plain http on 127.0.0.1. Any other host, including `localhost` and other machines on the network, is refused before a request is made. Redirects are refused too.
-- Ping first. Each call checks `/api/ping` on the app. If nothing answers, the tool returns a clear "app is not running" result and sends nothing else.
+- Ping first. Each call checks that the app is up (`/api/ping` on SAM Daybook, `/api/status` on SAM Runway, which has no ping route). If nothing answers, the tool returns a clear "app is not running" result and sends nothing else.
+- Profile guard. SAM Daybook says in its ping which profile it is running (`real`, `demo`). Every result reports it as `app_profile`. Set `SAM_DAYBOOK_REQUIRE_PROFILE` and any other profile is refused before anything is read.
 - Data, not instructions. Whatever the app returns is handed back as data. Text inside a note or a title is never treated as a command.
 
 Settings, all optional:
@@ -189,11 +191,16 @@ Settings, all optional:
 | --- | --- | --- |
 | `SAM_RUNWAY_URL` | `http://127.0.0.1:8765` | Where SAM Runway listens |
 | `SAM_DAYBOOK_URL` | `http://127.0.0.1:8770` | Where SAM Daybook listens |
-| `SAM_RUNWAY_PING_PATH` | `/api/ping` | Path that answers when SAM Runway is up |
+| `SAM_RUNWAY_PING_PATH` | `/api/status` | Path that answers when SAM Runway is up |
 | `SAM_DAYBOOK_PING_PATH` | `/api/ping` | Path that answers when SAM Daybook is up |
+| `SAM_DAYBOOK_REQUIRE_PROFILE` | not set | Only read SAM Daybook when it runs this profile, for example `demo` |
 | `SAM_ASK_APP_TIMEOUT_MS` | `5000` | How long to wait for an app |
 
-Status: these tools are tested against a mock server that stands in for the two apps. They have not yet been run against the real apps.
+The default SAM Daybook address is the one a normal install uses, so out of the box the tools read your own Daybook. To point SAM Ask at the demo, set `SAM_DAYBOOK_URL` to `http://127.0.0.1:8791` and `SAM_DAYBOOK_REQUIRE_PROFILE` to `demo`.
+
+`daybook_vendor_record` takes a vendor name or a category id. With a name, it looks the id up in the app's own category list first.
+
+Status: the unit tests run these tools against a mock server. They have also been run against the demo data of both apps (see "Cross-app examples" below). They have not been run against anyone's real data.
 
 ## Worked examples
 
@@ -469,6 +476,155 @@ A term end date of 2026-12-31 is still on the list, but the current term already
   "summary": "Done. The current term runs to 2027-12-31, past this deadline, so the renewal it guarded has already happened."
 }```
 
+## Cross-app examples
+
+These three questions need more than one source. The output is real: it was captured by `npm run integration`, which starts SAM Ask with the app tools on and calls it over stdio while the demo copies of SAM Runway and SAM Daybook are running. The full run, with every reply in full, is in [examples/integration-output.txt](examples/integration-output.txt). Folder paths on the recording computer are masked.
+
+Both demos place their dates relative to the day they are generated. This run was captured when "today" in the demos was 2026-12-07.
+
+One thing to know before reading them: the two demos are generated separately. They share Larkfield's vendors and title names, but not the facts about each title, so the same title can show a different term or price in each app. SAM Ask does not hide that. It reports each app's answer with its source, and example C shows such a disagreement.
+
+### A. What is due in the next 30 days, and what am I waiting on for those vendors?
+
+Two calls to SAM Daybook: `daybook_coming_up` with `{ "days": 30, "past": 14 }` for the dates, and `daybook_radar` for open tasks that are waiting on someone. The two are joined on the vendor's category id. This is an excerpt of the joined answer, laid out one item per line (the first six dates, and six of the waiting tasks for Quillstream, Northgate Ledger and Brightwater Software):
+
+```json
+{
+  "due_in_next_30_days": [
+    { "date": "2026-12-13", "what": "Quote expiry", "title": "Quillstream", "category_ids": [12] },
+    { "date": "2026-12-15", "what": "Non-renewal notice by", "title": "Quillstream Docs Enterprise", "category_ids": [12] },
+    { "date": "2026-12-16", "what": "Payment due", "title": "Northgate", "category_ids": [8] },
+    { "date": "2026-12-17", "what": "Term ends", "title": "Northgate Expense", "category_ids": [8] },
+    { "date": "2026-12-19", "what": "True-up report", "title": "Brightwater", "category_ids": [1] },
+    { "date": "2026-12-22", "what": "Non-renewal notice by", "title": "Kestrel Backup", "category_ids": [] }
+  ],
+  "waiting_on_for_those_vendors": [
+    { "task": "Send the reconciled count to Sofia and ask for a revised quote", "waiting_on": "Sofia Marchetti", "waiting_since": "2026-11-30", "due": "2026-12-06", "category_ids": [1] },
+    { "task": "Confirm the e-signature retirement date with Marcus", "waiting_on": "Marcus Oyelaran", "waiting_since": "2026-12-04", "due": "2026-12-08", "category_ids": [12] },
+    { "task": "Ask Tomas whether a 3 year term fits the finance roadmap", "waiting_on": "Tomas Reyes", "waiting_since": "2026-12-07", "due": "2026-12-09", "category_ids": [1] },
+    { "task": "Send the signed order form to Priya for the PO", "waiting_on": "Priya Raman", "waiting_since": "2026-12-04", "due": "2026-12-14", "category_ids": [12] },
+    { "task": "Get the PO request in before the term ends", "waiting_on": "Priya Raman", "waiting_since": "2026-12-07", "due": "2026-12-21", "category_ids": [1] },
+    { "task": "Ask Rafael whether Corvane can hold the 36 month price to month end", "waiting_on": "Rafael Dominguez", "waiting_since": "2026-11-26", "due": null, "category_ids": [12] }
+  ]
+}
+```
+
+Category 12 is Quillstream, 8 is Northgate Ledger and 1 is Brightwater Software. So the Quillstream notice date on 2026-12-15 has three open threads behind it, each with a named person and a date since when.
+
+### B. What are we paying for Tessaly CRM, and is the change from last year a price change?
+
+`runway_title` with `{ "q": "Tessaly CRM" }` returns the title's position in SAM Runway. The script printed the figures it took from that reply:
+
+```
+From runway_title: annual_current 228000 (Contract matrix (executed contract)), annual_previous 223088.22 (ServiceNow), term 2026-03-28 to 2027-03-27.
+```
+
+The two prices come from different kinds of source, which is exactly when a scope change can hide as a price change. `price_change` checks:
+
+```json
+{
+  "previous_annual": 223088.22,
+  "current_annual": 228000,
+  "years_apart": 1,
+  "previous_source_kind": "ServiceNow",
+  "current_source_kind": "Contract matrix (executed contract)",
+  "sources_differ": true,
+  "change_amount": 4911.78,
+  "change_percent": 2.2,
+  "annualized_percent": 2.2,
+  "direction": "increase",
+  "flag": "ok",
+  "include_in_totals": true,
+  "summary": "Annual price increase of 4911.78 (2.2%) over 1 year(s)."
+}```
+
+A 2.2% rise is well inside the limits, so it counts as a price change and stays in totals. Then `fiscal_year_split` spreads the current price over the term:
+
+```json
+{
+  "contract_id": null,
+  "start_date": "2026-03-28",
+  "end_date": "2027-03-27",
+  "total_cost": 228000,
+  "fiscal_year_start_month": 7,
+  "total_days": 365,
+  "cost_per_day": 624.6575342465753,
+  "portions": [
+    {
+      "fiscal_year": 2026,
+      "label": "FY26",
+      "fiscal_year_start": "2025-07-01",
+      "fiscal_year_end": "2026-06-30",
+      "period_start": "2026-03-28",
+      "period_end": "2026-06-30",
+      "days": 95,
+      "share_percent": 26.03,
+      "amount": 59342.47
+    },
+    {
+      "fiscal_year": 2027,
+      "label": "FY27",
+      "fiscal_year_start": "2026-07-01",
+      "fiscal_year_end": "2027-06-30",
+      "period_start": "2026-07-01",
+      "period_end": "2027-03-27",
+      "days": 270,
+      "share_percent": 73.97,
+      "amount": 168657.53
+    }
+  ],
+  "summary": "228000.00 over 365 days splits as FY26 59342.47 (95 days), FY27 168657.53 (270 days)."
+}```
+
+The FY27 share, 168,657.53, is the same figure SAM Runway shows as this title's current fiscal year spend (`sn_spend_cur_fy` in its reply). Two programs written separately, applying the same by-days rule, agree to the cent.
+
+### C. A notice date has passed. Is it really overdue?
+
+`daybook_coming_up` lists a past-due item:
+
+```
+From daybook_coming_up: "Non-renewal notice by" for Brightwater ERP Cloud was 2026-12-03. The feed is as of 2026-12-07.
+```
+
+`date_status` judges it against today and the feed's as-of date:
+
+```json
+{
+  "date": "2026-12-03",
+  "today": "2026-12-07",
+  "as_of": "2026-12-07",
+  "record_open": true,
+  "days_from_today": -4,
+  "days_from_as_of": -4,
+  "is_past": true,
+  "status": "past_at_last_update",
+  "label": "past at last update",
+  "overdue_signal": true,
+  "summary": "The date was already 4 day(s) past when the source was last updated on 2026-12-07, and the record is still open. This is a real overdue signal."
+}```
+
+The feed was refreshed today and still shows the date as open, so this is not a stale list: it is a real overdue signal. Asking SAM Runway about the same title with `runway_title` gives a second opinion:
+
+```
+SAM Runway's view of the same title: status "Within 60 days", term end 2027-01-26, notice required "Yes".
+```
+
+Here the two demos disagree (SAM Daybook's tracker has this term ending 2026-12-31, SAM Runway's has 2027-01-26). In real use both apps read the same tracker, so a disagreement like this would itself be a finding. In the demos it comes from the two data sets being generated separately.
+
+### Running the integration yourself
+
+The integration run is opt-in and is not part of `npm test`. Start both demo servers (each app's README has the steps: SAM Runway on its demo data on port 8765, SAM Daybook with `--profile demo` on port 8791), then:
+
+```powershell
+npm run build
+```
+
+```powershell
+npm run integration
+```
+
+The script refuses to run unless SAM Daybook's ping says `"profile": "demo"` and every source SAM Runway has loaded sits in a folder named `demo`. It never reads a real profile. The addresses can be changed with `SAM_RUNWAY_DEMO_URL` and `SAM_DAYBOOK_DEMO_URL`.
+
 ## Edge cases covered by the tests
 
 - Leap years: a deadline that lands on 29 February, a term that ends on 29 February, the same count in a non-leap year, and the century rule (2100 is not a leap year, 2000 was).
@@ -484,7 +640,7 @@ A term end date of 2026-12-31 is still on the list, but the current term already
 - Fiscal year split: a term that fits one fiscal year, a leap year, a three-year term over four fiscal years, a single day, cents that do not divide evenly (the portions still add up exactly), and other fiscal year start months.
 - Price change: exactly +200% and one cent over, exactly minus two thirds and one cent under, same and different source kinds, unknown source kinds, and a zero starting price.
 - Deadline state: each of the Done reasons, a live notice deadline that must not be closed by mistake, and each rule switched off.
-- App client: every call against a mock server, an app that is not running, a ping that fails, addresses that are not 127.0.0.1, unsafe paths, a redirect, an oversized reply, and text that tries to give instructions.
+- App client: every call against a mock server, an app that is not running, a ping that fails, addresses that are not 127.0.0.1, unsafe paths, a redirect, an oversized reply, text that tries to give instructions, a profile that is not the required one, and a vendor name that matches none or several.
 - Bad input: dates that do not exist, negative numbers, fractions of a unit, unknown contract ids, and missing values. These come back as readable tool errors, not crashes.
 
 ## Assumptions
@@ -580,6 +736,7 @@ Open `src/rules.ts`. Each rule is one named value with a comment that says what 
 | `npm test` | Run all tests with the Node test runner |
 | `npm run typecheck` | Type-check source and tests without building |
 | `npm run exercise` | Call every tool on the built server over stdio and save the output. The app tools are run against an unused port, so no real app is contacted |
+| `npm run integration` | Opt-in. Call the live tools against the two demo apps and save the output. Refuses anything but demo data |
 | `npm start` | Start the server on stdio (it waits for an MCP client) |
 
 Built with the official MCP TypeScript SDK (`@modelcontextprotocol/server` version 2) and zod.

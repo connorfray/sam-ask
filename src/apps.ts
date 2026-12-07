@@ -6,8 +6,11 @@
  *   1. GET only. There is no code path that sends POST, PATCH, PUT or DELETE.
  *   2. Only http://127.0.0.1. Any other host is refused before a request is made.
  *   3. Redirects are refused, so an app cannot send the request somewhere else.
- *   4. /api/ping is checked first. If the app does not answer, the result says
+ *   4. The app is pinged first. If it does not answer, the result says
  *      "app is not running" and no other request is made.
+ *   4b. If a profile is required (for example "demo") and the ping names a
+ *      different one, the request is refused. This keeps a test run away
+ *      from a real profile.
  *   5. Whatever the app returns is passed back as data. It is never acted on.
  */
 
@@ -20,6 +23,11 @@ export interface AppConfig {
   baseUrl: string;
   /** Path that answers when the app is up. */
   pingPath: string;
+  /**
+   * If set, the ping reply must carry this profile name (its "profile"
+   * field), or the request is refused. Leave unset to accept any profile.
+   */
+  requireProfile?: string;
 }
 
 export interface AppsConfig {
@@ -32,7 +40,8 @@ export interface AppsConfig {
 }
 
 export const DEFAULT_APPS_CONFIG: AppsConfig = {
-  runway: { name: "SAM Runway", baseUrl: "http://127.0.0.1:8765", pingPath: "/api/ping" },
+  // SAM Runway has no /api/ping route. Its light status route does the same job.
+  runway: { name: "SAM Runway", baseUrl: "http://127.0.0.1:8765", pingPath: "/api/status" },
   daybook: { name: "SAM Daybook", baseUrl: "http://127.0.0.1:8770", pingPath: "/api/ping" },
   timeoutMs: 5000,
   maxResponseBytes: 1_000_000,
@@ -41,7 +50,7 @@ export const DEFAULT_APPS_CONFIG: AppsConfig = {
 /**
  * Build the config from environment variables, falling back to the defaults:
  * SAM_RUNWAY_URL, SAM_RUNWAY_PING_PATH, SAM_DAYBOOK_URL, SAM_DAYBOOK_PING_PATH,
- * SAM_ASK_APP_TIMEOUT_MS.
+ * SAM_DAYBOOK_REQUIRE_PROFILE, SAM_ASK_APP_TIMEOUT_MS.
  */
 export function appsConfigFromEnv(env: Record<string, string | undefined> = process.env): AppsConfig {
   const timeout = Number(env.SAM_ASK_APP_TIMEOUT_MS);
@@ -55,6 +64,7 @@ export function appsConfigFromEnv(env: Record<string, string | undefined> = proc
       ...DEFAULT_APPS_CONFIG.daybook,
       baseUrl: env.SAM_DAYBOOK_URL || DEFAULT_APPS_CONFIG.daybook.baseUrl,
       pingPath: env.SAM_DAYBOOK_PING_PATH || DEFAULT_APPS_CONFIG.daybook.pingPath,
+      requireProfile: env.SAM_DAYBOOK_REQUIRE_PROFILE || undefined,
     },
     timeoutMs: Number.isFinite(timeout) && timeout > 0 ? timeout : DEFAULT_APPS_CONFIG.timeoutMs,
     maxResponseBytes: DEFAULT_APPS_CONFIG.maxResponseBytes,
@@ -106,6 +116,8 @@ export interface AppResult {
   running: boolean;
   /** "ok", "not_running", "refused" (blocked by a safety rule) or "error" (the app answered with a problem). */
   outcome: "ok" | "not_running" | "refused" | "error";
+  /** The profile the app said it is running (for example "demo"). null when it did not say. */
+  app_profile: string | null;
   /** The URL that was asked for. null when nothing was sent. */
   url: string | null;
   http_status: number | null;
@@ -156,6 +168,7 @@ export async function appGet(
     ok: false,
     running: false,
     outcome: "refused",
+    app_profile: null,
     url: null,
     http_status: null,
     message,
@@ -176,6 +189,7 @@ export async function appGet(
     ok: false,
     running: false,
     outcome: "not_running",
+    app_profile: null,
     url: null,
     http_status: null,
     message:
@@ -183,11 +197,26 @@ export async function appGet(
       "Start the app on this computer and ask again.",
     data: null,
   };
+  let profile: string | null = null;
   try {
     const ping = await getText(pingUrl, config);
     if (ping.status < 200 || ping.status >= 300) return notRunning;
+    const body = parseBody(ping.text);
+    if (body && typeof body === "object" && typeof (body as { profile?: unknown }).profile === "string") {
+      profile = (body as { profile: string }).profile;
+    }
   } catch {
     return notRunning;
+  }
+  if (target.requireProfile && profile !== target.requireProfile) {
+    return {
+      ...refused(
+        `Request refused: ${target.name} at ${new URL(pingUrl).origin} is running profile "${profile ?? "unknown"}", ` +
+          `but only profile "${target.requireProfile}" is allowed here. Nothing was read.`,
+      ),
+      running: true,
+      app_profile: profile,
+    };
   }
 
   try {
@@ -198,6 +227,7 @@ export async function appGet(
         ok: false,
         running: true,
         outcome: "error",
+        app_profile: profile,
         url,
         http_status: reply.status,
         message: `${target.name} returned more than ${config.maxResponseBytes} bytes. Narrow the question and ask again.`,
@@ -211,19 +241,31 @@ export async function appGet(
         ok: false,
         running: true,
         outcome: "error",
+        app_profile: profile,
         url,
         http_status: reply.status,
         message: `${target.name} answered with HTTP ${reply.status}. ${DATA_NOTICE}`,
         data,
       };
     }
-    return { ...base, ok: true, running: true, outcome: "ok", url, http_status: reply.status, message: DATA_NOTICE, data };
+    return {
+      ...base,
+      ok: true,
+      running: true,
+      outcome: "ok",
+      app_profile: profile,
+      url,
+      http_status: reply.status,
+      message: DATA_NOTICE,
+      data,
+    };
   } catch (error) {
     return {
       ...base,
       ok: false,
       running: true,
       outcome: "error",
+      app_profile: profile,
       url,
       http_status: null,
       message: `The request to ${target.name} failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -253,6 +295,7 @@ export function runwayTitle(config: AppsConfig, args: RunwayTitleArgs): Promise<
       ok: false,
       running: false,
       outcome: "refused",
+      app_profile: null,
       url: null,
       http_status: null,
       message: "Give q (a title or vendor name) or id (a title id).",
@@ -297,20 +340,69 @@ export function daybookComingUp(config: AppsConfig, args: { days?: number; past?
   return appGet(config, "daybook", "/api/coming-up", { days: args.days, past: args.past });
 }
 
-export function daybookVendorRecord(config: AppsConfig, args: { category_id: string }): Promise<AppResult> {
-  const id = String(args.category_id).trim();
+export interface DaybookVendorRecordArgs {
+  /** Id of the vendor category in SAM Daybook. */
+  category_id?: string | number;
+  /** Or the vendor's name. It is looked up in the app's category list first. */
+  vendor?: string;
+}
+
+interface DaybookCategory {
+  id: number | string;
+  name: string;
+  kind?: string;
+  aliases?: string[];
+}
+
+function daybookRefusal(config: AppsConfig, message: string): AppResult {
+  return {
+    app: "daybook",
+    app_name: config.daybook.name,
+    ok: false,
+    running: false,
+    outcome: "refused",
+    app_profile: null,
+    url: null,
+    http_status: null,
+    message,
+    data: null,
+  };
+}
+
+export async function daybookVendorRecord(config: AppsConfig, args: DaybookVendorRecordArgs): Promise<AppResult> {
+  let id = args.category_id === undefined ? "" : String(args.category_id).trim();
+  const wanted = args.vendor?.trim().toLowerCase();
+
+  if (!id && !wanted) return daybookRefusal(config, "Give category_id or vendor (the vendor's name).");
+
+  if (!id && wanted) {
+    // Find the vendor's id in the app's own list of categories.
+    const list = await appGet(config, "daybook", "/api/categories");
+    if (!list.ok) return list;
+    const items = (list.data as { items?: DaybookCategory[] } | null)?.items;
+    const all = Array.isArray(items) ? items : [];
+    const names = (c: DaybookCategory) => [c.name, ...(c.aliases ?? [])].map((n) => String(n).toLowerCase());
+    let matches = all.filter((c) => names(c).includes(wanted));
+    if (matches.length === 0) matches = all.filter((c) => names(c).some((n) => n.includes(wanted)));
+    const vendors = matches.filter((c) => c.kind === "vendor");
+    if (vendors.length > 0) matches = vendors;
+    if (matches.length !== 1) {
+      return {
+        ...list,
+        ok: false,
+        outcome: "error",
+        message:
+          matches.length === 0
+            ? `${config.daybook.name} has no vendor called "${args.vendor}". The data field lists the categories it has.`
+            : `More than one category matches "${args.vendor}". Pick one from the data field and ask again by category_id.`,
+        data: (matches.length === 0 ? all : matches).map((c) => ({ id: c.id, name: c.name, kind: c.kind ?? null })),
+      };
+    }
+    id = String(matches[0]?.id);
+  }
+
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) {
-    return Promise.resolve<AppResult>({
-      app: "daybook",
-      app_name: config.daybook.name,
-      ok: false,
-      running: false,
-      outcome: "refused",
-      url: null,
-      http_status: null,
-      message: "category_id may only contain letters, digits, hyphens and underscores.",
-      data: null,
-    });
+    return daybookRefusal(config, "category_id may only contain letters, digits, hyphens and underscores.");
   }
   return appGet(config, "daybook", `/api/categories/${id}/record`);
 }

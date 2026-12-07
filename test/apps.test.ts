@@ -49,7 +49,18 @@ before(async () => {
       res.end(JSON.stringify(body));
     };
     if (req.method !== "GET") return send(405, { error: "the mock only allows GET" });
-    if (url.pathname === "/api/ping") return send(200, { app: "mock" });
+    if (url.pathname === "/api/ping") return send(200, { app: "mock", profile: "demo" });
+    if (url.pathname === "/api/status") return send(200, { today: "2027-01-15" });
+    if (url.pathname === "/api/categories") {
+      return send(200, {
+        items: [
+          { id: 12, name: "Tessaly", kind: "vendor", aliases: ["Tessaly Inc"] },
+          { id: 13, name: "Halcyon Grid", kind: "vendor", aliases: ["Halcyon"] },
+          { id: 14, name: "Halcyon Labs", kind: "vendor", aliases: [] },
+          { id: 20, name: "Tessaly rollout", kind: "topic", aliases: [] },
+        ],
+      });
+    }
     if (url.pathname === "/api/title") {
       if (url.searchParams.get("q") === "nothing") return send(404, { error: "no title matches" });
       return send(200, { title: "Pennant BI Server", note: TRICK, query: Object.fromEntries(url.searchParams) });
@@ -148,6 +159,9 @@ describe("base URL and path checks", () => {
     assert.equal(fromEnv.daybook.baseUrl, "http://127.0.0.1:9002");
     assert.equal(fromEnv.daybook.pingPath, "/api/ping");
     assert.equal(fromEnv.timeoutMs, 1500);
+    assert.equal(fromEnv.daybook.requireProfile, undefined);
+    assert.equal(appsConfigFromEnv({ SAM_DAYBOOK_REQUIRE_PROFILE: "demo" }).daybook.requireProfile, "demo");
+    assert.equal(appsConfigFromEnv({}).runway.pingPath, "/api/status");
     const defaults = appsConfigFromEnv({});
     assert.equal(defaults.runway.baseUrl, "http://127.0.0.1:8765");
     assert.equal(defaults.daybook.baseUrl, "http://127.0.0.1:8770");
@@ -163,7 +177,7 @@ describe("the six app calls against the mock", () => {
     assert.equal(r.http_status, 200);
     assert.deepEqual(
       seen.map((s) => s.url),
-      ["/api/ping", "/api/title?q=Pennant+BI&section=price_history&level=full"],
+["/api/status", "/api/title?q=Pennant+BI&section=price_history&level=full"],
     );
     assert.deepEqual((r.data as { query: unknown }).query, { q: "Pennant BI", section: "price_history", level: "full" });
   });
@@ -225,6 +239,35 @@ describe("the six app calls against the mock", () => {
     assert.deepEqual(r.data, { category: { id: 12, name: "Tessaly" } });
   });
 
+  test("daybook_vendor_record by vendor name looks the id up first", async () => {
+    const r = await daybookVendorRecord(config, { vendor: "tessaly" });
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.data, { category: { id: 12, name: "Tessaly" } });
+    assert.deepEqual(seen.map((s) => s.url), ["/api/ping", "/api/categories", "/api/ping", "/api/categories/12/record"]);
+    const alias = await daybookVendorRecord(config, { vendor: "Tessaly Inc" });
+    assert.equal(alias.ok, true);
+  });
+
+  test("daybook_vendor_record by name: no match or several matches come back as a list to pick from", async () => {
+    const none = await daybookVendorRecord(config, { vendor: "Nobody Software" });
+    assert.equal(none.ok, false);
+    assert.equal(none.outcome, "error");
+    assert.match(none.message, /has no vendor called "Nobody Software"/);
+    assert.equal((none.data as unknown[]).length, 4);
+    const partial = await daybookVendorRecord(config, { vendor: "halcyon l" });
+    assert.match(partial.url ?? "", /\/api\/categories\/14\/record$/);
+    const two = await daybookVendorRecord(config, { vendor: "halc" });
+    assert.equal(two.outcome, "error");
+    assert.match(two.message, /More than one category matches/);
+    assert.deepEqual((two.data as Array<{ id: number }>).map((c) => c.id), [13, 14]);
+  });
+
+  test("daybook_vendor_record with neither a name nor an id sends nothing", async () => {
+    const r = await daybookVendorRecord(config, {});
+    assert.equal(r.outcome, "refused");
+    assert.equal(seen.length, 0);
+  });
+
   test("daybook_vendor_record refuses an id that could change the path", async () => {
     for (const bad of ["../../settings", "12/note", "12?x=1", "", "a b"]) {
       const r = await daybookVendorRecord(config, { category_id: bad });
@@ -248,6 +291,38 @@ describe("the six app calls against the mock", () => {
     await daybookSearch(config, { q: "x" });
     assert.equal(seen.length, 12);
     assert.deepEqual([...new Set(seen.map((s) => s.method))], ["GET"]);
+  });
+});
+
+describe("profile guard", () => {
+  test("the profile named in the ping is reported back", async () => {
+    const r = await daybookRadar(config);
+    assert.equal(r.app_profile, "demo");
+    const runway = await runwayTitles(config);
+    assert.equal(runway.app_profile, null);
+  });
+
+  test("a required profile that matches lets the request through", async () => {
+    const guarded: AppsConfig = { ...config, daybook: { ...config.daybook, requireProfile: "demo" } };
+    assert.equal((await daybookRadar(guarded)).ok, true);
+  });
+
+  test("a required profile that does not match is refused after the ping, and nothing is read", async () => {
+    const guarded: AppsConfig = { ...config, daybook: { ...config.daybook, requireProfile: "acceptance" } };
+    const r = await daybookSearch(guarded, { q: "renewal" });
+    assert.equal(r.ok, false);
+    assert.equal(r.outcome, "refused");
+    assert.equal(r.app_profile, "demo");
+    assert.equal(r.data, null);
+    assert.match(r.message, /running profile "demo", but only profile "acceptance" is allowed/);
+    assert.deepEqual(seen.map((s) => s.url), ["/api/ping"]);
+  });
+
+  test("a required profile is also refused when the ping names no profile at all", async () => {
+    const guarded: AppsConfig = { ...config, daybook: { ...config.daybook, pingPath: "/api/status", requireProfile: "demo" } };
+    const r = await daybookRadar(guarded);
+    assert.equal(r.outcome, "refused");
+    assert.match(r.message, /profile "unknown"/);
   });
 });
 
@@ -314,7 +389,7 @@ describe("when things go wrong", () => {
     assert.equal(plain.data, TRICK);
     // Nothing but the ping and the one request went out: the text was not acted on.
     assert.deepEqual(seen.map((s) => `${s.method} ${s.url}`), [
-      "GET /api/ping",
+      "GET /api/status",
       "GET /api/title?q=Pennant",
       "GET /api/ping",
       "GET /api/text",
