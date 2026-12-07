@@ -71,6 +71,58 @@ const calls = [
   },
   { name: "deadline_state", arguments: { deadline_date: "2026-12-30", today: TODAY, deadline_type: "notice", source_kind: "signed_contract" } },
   { name: "get_contract", arguments: { contract_id: "LF-999" } },
+  {
+    name: "compare_options",
+    arguments: {
+      as_of: TODAY,
+      baseline: { label: "FY27 paid", annual: 84000, quantity: 400, source: "[Order Form 2026 p.1]" },
+      options: [
+        { label: "1-year", annual: 88200, term_years: 1, quantity: 400, source: "[Quote LQ-1101 p.1]" },
+        { label: "3-year", annual: 86520, term_years: 3, quantity: 400, printed_total: 259560, source: "[Quote LQ-1102 p.1]" },
+        { label: "5-year", annual: 85680, term_years: 5, quantity: 400, source: "[Quote LQ-1103 p.1]" },
+      ],
+    },
+  },
+  {
+    name: "compare_options",
+    arguments: {
+      as_of: "2027-03-01",
+      baseline: { annual: 52800, quantity: 240 },
+      options: [
+        { label: "Q-2207", annual: 48600, quantity: 180, expires: "2027-02-15" },
+        { label: "Q-2231", years: [46800, 48204], quantity: 180, printed_total: 95040, expires: "2027-04-30" },
+      ],
+    },
+  },
+  { name: "stay_test", arguments: { full_price: 52800, reduced_price: 48600, cut_quantity: 60, full_quantity: 240 } },
+  {
+    name: "nte_sizing",
+    arguments: {
+      nte: 420000,
+      baseline: 310000,
+      allowance: 15000,
+      scenarios: [
+        {
+          name: "Planned growth",
+          blocks: [
+            { label: "Extra seats", quantity: 120, unit_price: 30, periods: 12 },
+            { label: "Premium add-on", quantity: 40, unit_price: 45, periods: 12 },
+          ],
+        },
+        {
+          name: "Full rollout",
+          blocks: [
+            { label: "Extra seats", quantity: 300, unit_price: 30, periods: 12 },
+            { label: "Premium add-on", quantity: 40, unit_price: 45, periods: 12 },
+          ],
+        },
+      ],
+    },
+  },
+  { name: "proration_check", arguments: { annual: 27600, start_date: "2027-02-10", end_date: "2027-12-31", check_amount: 25180.27 } },
+  { name: "escalation_schedule", arguments: { base: 64000, rates: [3, 4, 5] } },
+  { name: "savings_summary", arguments: { baseline: 126000, quoted: 139860, final: 121500, term_years: 3, effective_date: "2026-08-01" } },
+  { name: "savings_summary", arguments: { baseline: 72400, quoted: 78192, final: 74572, term_years: 2, effective_date: "2026-11-15" } },
 ];
 
 // Calls for the second run, with the app tools turned on. Both apps are

@@ -8,6 +8,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
 import { registerAppTools } from "./app-tools.ts";
 import type { AppsConfig } from "./apps.ts";
+import { registerDealTools } from "./deal-tools.ts";
 import { contractSchema } from "./contracts.ts";
 import { READ_ONLY, date, fail, ok } from "./mcp-helpers.ts";
 import { registerRuleTools } from "./rule-tools.ts";
@@ -22,7 +23,7 @@ import {
 } from "./tools.ts";
 
 export const SERVER_NAME = "sam-ask";
-export const SERVER_VERSION = "0.1.0";
+export const SERVER_VERSION = "0.2.0";
 
 const contractId = z
   .string()
@@ -46,7 +47,10 @@ export function createServer(ctx: ToolContext, options: ServerOptions = {}): Mcp
         "SAM Ask does software asset management math over the contracts of a fictional company, Larkfield Group. " +
         "Use list_contracts to find a contract id, then pass contract_id to the contract tools, or pass raw " +
         "numbers directly. A value passed directly overrides the value on the contract record. " +
-        "date_status, fiscal_year_split, price_change and deadline_state take raw values. All data is invented.",
+        "date_status, fiscal_year_split, price_change and deadline_state take raw values. " +
+        "The deal tools (compare_options, stay_test, nte_sizing, proration_check, escalation_schedule, " +
+        "savings_summary) take figures read from quotes and contracts; quote every figure they return rather " +
+        "than recomputing it. All data is invented.",
     },
   );
 
@@ -284,6 +288,7 @@ export function createServer(ctx: ToolContext, options: ServerOptions = {}): Mcp
   );
 
   registerRuleTools(server, ctx);
+  registerDealTools(server, ctx);
   if (options.apps) registerAppTools(server, options.apps);
 
   return server;

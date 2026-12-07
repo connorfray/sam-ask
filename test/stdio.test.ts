@@ -22,17 +22,23 @@ describe("server over stdio", () => {
     await client.close();
   });
 
-  test("advertises the ten tools, and no app tools unless they are turned on", async () => {
+  test("advertises the sixteen tools, and no app tools unless they are turned on", async () => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name).sort(), [
+      "compare_options",
       "date_status",
       "deadline_state",
       "discount_vs_list",
+      "escalation_schedule",
       "fiscal_year_split",
       "get_contract",
       "list_contracts",
       "notice_deadline",
+      "nte_sizing",
       "price_change",
+      "proration_check",
+      "savings_summary",
+      "stay_test",
       "true_up_exposure",
       "uplift_check",
     ]);
@@ -87,6 +93,51 @@ describe("server over stdio", () => {
     const deadline = await structured("deadline_state", { deadline_date: "2027-03-01", today: "2027-01-15", po_issued: true });
     assert.equal(deadline.state, "done");
   });
+
+  test("the six deal tools answer over the wire, with snake_case inputs", async () => {
+    const structured = async (name: string, args: Record<string, unknown>) => {
+      const result = await client.callTool({ name, arguments: args });
+      assert.notEqual(result.isError, true, `${name} answered without an error`);
+      return result.structuredContent as Record<string, unknown>;
+    };
+    const compare = await structured("compare_options", {
+      as_of: "2027-01-15",
+      baseline: { annual: 84000, quantity: 400 },
+      options: [
+        { label: "3-year", annual: 86520, term_years: 3, quantity: 400, printed_total: 259560 },
+        { label: "5-year", annual: 85680, term_years: 5, quantity: 400 },
+      ],
+    });
+    const anchors = compare.anchors as Array<{ ask_total: number }>;
+    assert.equal(anchors[0]?.ask_total, 257040);
+    const stay = await structured("stay_test", { full_price: 52800, reduced_price: 48600, cut_quantity: 60, full_quantity: 240 });
+    assert.equal(stay.overcharge, 9000);
+    const nte = await structured("nte_sizing", {
+      nte: 1000,
+      baseline: 600,
+      scenarios: [{ name: "s", blocks: [{ label: "b", quantity: 5, unit_price: 100 }] }],
+    });
+    assert.deepEqual(nte.over_ceiling, ["s"]);
+    const prorate = await structured("proration_check", {
+      annual: 27600,
+      start_date: "2027-02-10",
+      end_date: "2027-12-31",
+      check_amount: 25180.27,
+    });
+    assert.equal((prorate.back_solve as { implied_start_date: string }).implied_start_date, "2027-02-02");
+    const schedule = await structured("escalation_schedule", { base: 64000, rates: [3, 4, 5] });
+    assert.equal(schedule.term_total, 270461.44);
+    const savings = await structured("savings_summary", {
+      baseline: 72400,
+      quoted: 78192,
+      final: 74572,
+      term_years: 2,
+      effective_date: "2026-11-15",
+    });
+    assert.equal(savings.direction, "increase");
+    const bad = await client.callTool({ name: "escalation_schedule", arguments: { base: 1, rate: 2 } });
+    assert.equal(bad.isError, true);
+  });
 });
 
 describe("server over stdio with the app tools turned on", () => {
@@ -114,7 +165,7 @@ describe("server over stdio with the app tools turned on", () => {
 
   test("adds the six app tools", async () => {
     const names = (await appsClient.listTools()).tools.map((t) => t.name);
-    assert.equal(names.length, 16);
+    assert.equal(names.length, 22);
     for (const name of [
       "runway_title",
       "runway_titles",

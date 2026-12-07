@@ -81,6 +81,28 @@ export interface Rules {
     /** The current term already runs past the deadline. */
     termRunsPast: boolean;
   };
+
+  // ----- deal math (deals.ts) -----
+
+  /** Yearly escalation rates, in percent, that a multi-year lock is compared against. */
+  escalationRates: number[];
+
+  /** A printed total within this many dollars of the sum of its years counts as recomputing. */
+  printedTotalToleranceDollars: number;
+
+  /** An invoice within this many dollars of a proration convention counts as matching it. */
+  prorationMatchToleranceDollars: number;
+
+  /** The band, in percent, searched for the break-even escalation rate, and how many halvings. */
+  breakEvenLowPercent: number;
+  breakEvenHighPercent: number;
+  breakEvenIterations: number;
+
+  /**
+   * Share of a year's savings that lands in the fiscal year the deal takes effect, by the fiscal
+   * quarter of the effective date (Q1 to Q4). The rest lands in the next fiscal year.
+   */
+  savingsQuarterShares: [number, number, number, number];
 }
 
 export const DEFAULT_RULES: Rules = {
@@ -103,4 +125,11 @@ export const DEFAULT_RULES: Rules = {
     quoteExpiryLapsed: true,
     termRunsPast: true,
   },
+  escalationRates: [2, 3, 5],
+  printedTotalToleranceDollars: 0.5,
+  prorationMatchToleranceDollars: 0.05,
+  breakEvenLowPercent: -50,
+  breakEvenHighPercent: 100,
+  breakEvenIterations: 80,
+  savingsQuarterShares: [1, 0.75, 0.5, 0.25],
 };

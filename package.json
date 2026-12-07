@@ -1,7 +1,7 @@
 {
   "name": "sam-ask",
-  "version": "0.1.0",
-  "description": "SAM Ask: an MCP server that answers software asset management questions with real math (notice deadlines, uplift caps, true-ups, discounts, fiscal year splits) over a fictional company's contracts.",
+  "version": "0.2.0",
+  "description": "SAM Ask: an MCP server that answers software asset management questions with real math (notice deadlines, uplift caps, true-ups, discounts, fiscal year splits) and deal math (quote comparison, stay test, proration, savings) over a fictional company's contracts.",
   "type": "module",
   "private": true,
   "license": "MIT",

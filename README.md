@@ -16,6 +16,13 @@ Behind those sit quieter judgement calls that a renewals desk makes every day:
 - Is this a price change, or did the scope change?
 - Is this deadline still live, or already settled?
 
+And when the quotes come in, the negotiation itself runs on arithmetic:
+
+- Which of the 1, 3 and 5 year quotes is really cheapest, and what should I ask for?
+- They cut the discount when we cut seats. Are we paying more per seat for less?
+- The invoice says one figure. Which proration rule did they use, if any?
+- How much did we save, and which fiscal year does it land in?
+
 Each one is simple, but it is date math, percentage math and a rule that has to be applied the same way every time, which language models get wrong often enough to matter. SAM Ask gives the model a tool for each question. The model reads the contract record, calls the tool, and reports answers that were calculated, not guessed.
 
 All data in this repo is synthetic. The contracts belong to Larkfield Group, a fictional company. Vendor names, products, people, prices and terms are invented, and any resemblance to a real company or contract is coincidental.
@@ -52,6 +59,19 @@ The code in this repo was written by Claude Code (Anthropic's coding agent) unde
 | `price_change` | The change between two annual prices 1, 3 or 5 years apart, with a "check scope" flag when the swing is too big to be price alone. |
 | `deadline_state` | Whether a deadline is Done or still Open. |
 
+Six deal tools do the negotiation math. They take figures read from quotes and contracts:
+
+| Tool | What it answers |
+| --- | --- |
+| `compare_options` | For each quote option against what you pay now: the year-one change in dollars and percent, term total, unit price and its change, a reduction penalty flag (fewer units, higher unit price), whether a printed total recomputes, whether the quote is stale, the cost of renewing year by year at 2, 3 and 5 percent instead, and the break-even escalation. Plus anchors: a longer term at a lower yearly rate sets the ask for a shorter one. |
+| `stay_test` | Whether a reduced quote takes the cut units off at the current unit rate, and by how much it overcharges if not. |
+| `nte_sizing` | A not-to-exceed ceiling against named growth scenarios: each scenario's total, its headroom, and which ones would need a change order. |
+| `proration_check` | A partial-period charge under five billing conventions, which one an invoice matches, and when none does, the days, start date and months the invoice implies. |
+| `escalation_schedule` | A multi-year price schedule from one rate or a rate for each year. |
+| `savings_summary` | Hard savings, cost avoidance and lifetime value without double counting, an increase reported as an increase, and the fiscal-year split by the quarter the deal takes effect. |
+
+They are built for SAM Agent, the family's negotiation agent (in progress), which calls them for every figure it puts in a draft.
+
 The contract tools accept a `contract_id`, raw numbers, or both. A value passed directly overrides the value on the record, which lets the model answer "what if" questions, for example "what if they came back at 126,000?". `fiscal_year_split` also accepts a `contract_id`. The other three judgement tools take raw values.
 
 Six more tools read from SAM Runway and SAM Daybook. They are off by default. See "Reading from SAM Runway and SAM Daybook" below.
@@ -65,6 +85,8 @@ data/contracts.json   15 synthetic contract records for that company
 src/rules.ts          Business rules in one place (weekend days, fiscal year start, thresholds, and so on)
 src/math.ts           Renewal math. Pure functions, no file access, no clock, no MCP code
 src/judgement.ts      Judgement rules (date status, fiscal split, price change, deadline state). Also pure
+src/deals.ts          Deal math (options, stay test, NTE sizing, proration, escalation, savings). Also pure
+src/deal-tools.ts     MCP wiring for the deal tools
 src/contracts.ts      The record shape and the JSON loader
 src/tools.ts          Picks inputs (record or direct values) and calls the math
 src/server.ts         MCP wiring for the contract tools
@@ -79,7 +101,7 @@ scripts/exercise.mjs  A small MCP client that calls every tool on the built serv
 examples/             Real output recorded from that client
 ```
 
-The math and the rules are kept apart from the MCP wiring on purpose. You can read, test and change `src/math.ts` and `src/judgement.ts` without knowing anything about MCP.
+The math and the rules are kept apart from the MCP wiring on purpose. You can read, test and change `src/math.ts`, `src/judgement.ts` and `src/deals.ts` without knowing anything about MCP.
 
 ## Setup
 
@@ -478,6 +500,74 @@ A term end date of 2026-12-31 is still on the list, but the current term already
   "summary": "Done. The current term runs to 2027-12-31, past this deadline, so the renewal it guarded has already happened."
 }```
 
+### 8. Three quotes, and the ask hiding in the longest one
+
+Larkfield pays 84,000 a year for 400 seats. The vendor quotes 88,200 for one year, 86,520 a year for three (printed total 259,560) and 85,680 a year for five.
+
+```json
+{ "name": "compare_options", "arguments": { "as_of": "2027-01-15",
+  "baseline": { "label": "FY27 paid", "annual": 84000, "quantity": 400, "source": "[Order Form 2026 p.1]" },
+  "options": [
+    { "label": "1-year", "annual": 88200, "term_years": 1, "quantity": 400, "source": "[Quote LQ-1101 p.1]" },
+    { "label": "3-year", "annual": 86520, "term_years": 3, "quantity": 400, "printed_total": 259560, "source": "[Quote LQ-1102 p.1]" },
+    { "label": "5-year", "annual": 85680, "term_years": 5, "quantity": 400, "source": "[Quote LQ-1103 p.1]" } ] } }
+```
+
+The 3-year option, from the reply:
+
+```json
+{
+  "label": "3-year",
+  "term_total": 259560,
+  "delta_vs_baseline": 2520,
+  "delta_vs_baseline_percent": 3,
+  "unit_price": 216.3,
+  "printed_total_recomputes": true,
+  "versus_serial": [
+    { "escalation_percent": 2, "serial_total": 262215.07, "lock_saves": 2655.07 },
+    { "escalation_percent": 3, "serial_total": 267424.67, "lock_saves": 7864.67 },
+    { "escalation_percent": 5, "serial_total": 278050.5, "lock_saves": 18490.5 }
+  ],
+  "break_even_escalation_percent": 1.49
+}
+```
+
+Locking three years beats renewing year by year at any escalation above 1.49% a year. But the vendor has already shown it will sell the same seats for 85,680 a year over five years, and that rate is the ask for the shorter terms:
+
+```json
+{
+  "option": "3-year",
+  "anchor_option": "5-year",
+  "anchor_avg_per_year": 85680,
+  "ask_total": 257040,
+  "saving": 2520,
+  "option_source": "[Quote LQ-1102 p.1]",
+  "anchor_source": "[Quote LQ-1103 p.1]"
+}
+```
+
+### 9. A cut that costs more per seat
+
+Larkfield wants to go from 240 seats to 180. It pays 52,800 now, so 220 a seat. The reduced quote is 48,600.
+
+```json
+{ "name": "stay_test", "arguments": { "full_price": 52800, "reduced_price": 48600, "cut_quantity": 60, "full_quantity": 240 } }
+```
+
+```json
+{
+  "unit_price": 220,
+  "max_reduced_price": 39600,
+  "pass": false,
+  "overcharge": 9000,
+  "implied_unit_after_cut": 270,
+  "implied_unit_change_percent": 22.73,
+  "summary": "Fail by $9,000. Cutting 60 units at $220 each should bring the price to $39,600 or less; the reduced quote is $48,600, which is $270 per remaining unit (+22.73%)."
+}
+```
+
+The total went down, so the quote looks like a saving. Per seat it is 22.73% more. `compare_options` raises the same thing as `reduction_penalty: true`. The full output of every deal tool, including the proration back-solve and both savings cases, is in [examples/exercise-output.txt](examples/exercise-output.txt).
+
 ## Cross-app examples
 
 These three questions need more than one source. The output is real: it was captured by `npm run integration`, which starts SAM Ask with the app tools on and calls it over stdio while the demo copies of SAM Runway and SAM Daybook are running. The full run, with every reply in full, is in [examples/integration-output.txt](examples/integration-output.txt). Folder paths on the recording computer are masked.
@@ -658,6 +748,10 @@ The script refuses to run unless both apps' `/api/ping` say `"profile": "demo"`,
 - Fiscal year split: a term that fits one fiscal year, a leap year, a three-year term over four fiscal years, a single day, cents that do not divide evenly (the portions still add up exactly), and other fiscal year start months.
 - Price change: exactly +200% and one cent over, exactly minus two thirds and one cent under, same and different source kinds, unknown source kinds, and a zero starting price.
 - Deadline state: each of the Done reasons, a live notice deadline that must not be closed by mistake, and each rule switched off.
+- Compare options: a printed total 50 cents off (recomputes) and 51 cents off (does not), a quote valid through the as-of date itself, anchors that must skip stale options, other quantities and equal rates, a ramp of different yearly prices, a printed unit price, no quantities at all, a zero baseline, a break-even outside the search band, and a lock cheaper than flat (negative break-even).
+- Stay test: exactly at the ceiling, one cent over, a given unit rate with no full quantity, and a cut as large as the whole quantity.
+- Proration: twelve months that hold 29 February (366 days), a start on the 31st, whole months with no remainder, a single day, and a five-cent match.
+- Savings: each fiscal quarter, odd cents that must still add up, a calendar fiscal year, no ask, a flat price, and an ask below the final price.
 - App client: every call against a mock server, an app that is not running, a ping that fails, addresses that are not 127.0.0.1, unsafe paths, a redirect, an oversized reply, text that tries to give instructions, a profile that is not the required one, and a vendor name that matches none or several.
 - Bad input: dates that do not exist, negative numbers, fractions of a unit, unknown contract ids, and missing values. These come back as readable tool errors, not crashes.
 
@@ -725,6 +819,19 @@ Deadline state
 - "Passed" and "lapsed" mean strictly before today. A date that is today is still open.
 - "The current term already runs past it" compares the current term end with the deadline date. A notice date always falls inside its own term, so for a notice deadline the comparison uses the end of the term the notice belongs to (`deadline_term_end`). If that is not given, the rule is skipped and the result carries a caution, so a live notice deadline is never closed by mistake.
 
+Deal math
+
+- The baseline is what you pay now for the same scope, never the vendor's list price.
+- Year-one change is the option's first year minus the baseline annual. An option's average is its term total divided by its years.
+- The unit price is the printed one when given, otherwise year one divided by quantity. A reduction penalty needs both quantities: fewer units and a higher unit price.
+- Year-by-year renewal ("serial") prices each year as baseline times (1 + rate) to the power of the year, rounded to cents each year, then summed. Lock saves = serial total minus the option's term total.
+- Break-even is found by halving the band from -50% to +100% eighty times, on unrounded serial costs. There is none for one-year options or outside the band.
+- A quote is stale when its last valid day is before the as-of date. Stale options neither get nor give anchors. An anchor needs a longer term, the same quantity and a strictly lower yearly rate; the lowest wins.
+- Stay test: the reduced price may be at most the full price minus the cut units times the current unit rate (given, or full price divided by full quantity).
+- Proration: "actual year length" is the number of days in the twelve months that start on the start date. Months are counted from the start date, held to the last day of a shorter month. The remainder days are divided by the length of the month they fall in. A back-solve is offered only when nothing matches.
+- Escalation: each year is the prior year's rounded price times (1 + rate), as a vendor would invoice it.
+- Savings: hard = max(0, baseline minus final); avoidance = max(0, ask minus the larger of final and baseline); lifetime = annual times term years. The share in the fiscal year the deal takes effect is 1.00, 0.75, 0.50 or 0.25 by quarter, and the rest goes to the next fiscal year, so the two parts always add up.
+
 Reading from the apps
 
 - The colleague-names option of SAM Runway (`owners`) is not exposed.
@@ -745,7 +852,7 @@ This is a calculator, not legal advice. Real notice clauses vary (written form, 
 
 ## Changing the rules
 
-Open `src/rules.ts`. Each rule is one named value with a comment that says what it does: weekend days, holidays, the soon and upcoming windows, the fiscal year start month, the check scope thresholds, and which situations mark a deadline as Done. Change the value in `DEFAULT_RULES`, run `npm test` to see which expectations move, then `npm run build`. The tests include examples of each rule being changed.
+Open `src/rules.ts`. Each rule is one named value with a comment that says what it does: weekend days, holidays, the soon and upcoming windows, the fiscal year start month, the check scope thresholds, which situations mark a deadline as Done, the escalation rates a lock is compared against, the printed-total and proration tolerances, the break-even search band and the fiscal-quarter savings shares. Change the value in `DEFAULT_RULES`, run `npm test` to see which expectations move, then `npm run build`. The tests include examples of each rule being changed.
 
 ## Scripts
 
