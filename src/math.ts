@@ -83,7 +83,7 @@ export function roundMoney(value: number): number {
   return cents === 0 ? 0 : (sign * cents) / 100;
 }
 
-function roundPercent(value: number, rules: Rules): number {
+export function roundPercent(value: number, rules: Rules = DEFAULT_RULES): number {
   const factor = 10 ** rules.percentDecimals;
   const sign = value < 0 ? -1 : 1;
   const scaled = Math.round((Math.abs(value) + 1e-9) * factor);

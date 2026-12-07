@@ -1,10 +1,16 @@
 /**
  * MCP wiring. This file only describes the tools (names, inputs, outputs) and
  * passes calls through to tools.ts. There is no renewal math in here.
+ * The contract tools are registered below, the judgement tools in
+ * rule-tools.ts and the optional app tools in app-tools.ts.
  */
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
+import { registerAppTools } from "./app-tools.ts";
+import type { AppsConfig } from "./apps.ts";
 import { contractSchema } from "./contracts.ts";
+import { READ_ONLY, date, fail, ok } from "./mcp-helpers.ts";
+import { registerRuleTools } from "./rule-tools.ts";
 import {
   type ToolContext,
   getContract,
@@ -15,40 +21,32 @@ import {
   runUpliftCheck,
 } from "./tools.ts";
 
-export const SERVER_NAME = "renewal-math";
+export const SERVER_NAME = "sam-ask";
 export const SERVER_VERSION = "0.1.0";
-
-const READ_ONLY = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;
 
 const contractId = z
   .string()
   .optional()
-  .describe("Id of a contract record, for example RM-001. Its values are used for any input you leave out.");
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be written as YYYY-MM-DD");
+  .describe("Id of a contract record, for example LF-001. Its values are used for any input you leave out.");
 const money = z.number().describe("Dollars");
 
-/** Turn a result object into the reply shape MCP expects. */
-function ok<T extends object>(result: T) {
-  return {
-    content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
-    structuredContent: result,
-  };
+export interface ServerOptions {
+  /**
+   * Settings for the SAM Runway and SAM Daybook tools. Leave this out and
+   * those tools are not offered at all.
+   */
+  apps?: AppsConfig;
 }
 
-/** Report a problem the model can read and fix (bad id, missing input, bad date). */
-function fail(error: unknown) {
-  const message = error instanceof Error ? error.message : String(error);
-  return { content: [{ type: "text" as const, text: `Error: ${message}` }], isError: true as const };
-}
-
-export function createServer(ctx: ToolContext): McpServer {
+export function createServer(ctx: ToolContext, options: ServerOptions = {}): McpServer {
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     {
       instructions:
-        "Renewal math over synthetic software contracts. Use list_contracts to find a contract id, " +
-        "then pass contract_id to the other tools, or pass raw numbers directly. " +
-        "A value passed directly overrides the value on the contract record. All data is invented.",
+        "SAM Ask does software asset management math over the contracts of a fictional company, Larkfield Group. " +
+        "Use list_contracts to find a contract id, then pass contract_id to the contract tools, or pass raw " +
+        "numbers directly. A value passed directly overrides the value on the contract record. " +
+        "date_status, fiscal_year_split, price_change and deadline_state take raw values. All data is invented.",
     },
   );
 
@@ -93,7 +91,7 @@ export function createServer(ctx: ToolContext): McpServer {
     {
       title: "Get one contract",
       description: "Return every field of one synthetic contract record, looked up by id.",
-      inputSchema: z.object({ contract_id: z.string().describe("Contract id, for example RM-001") }),
+      inputSchema: z.object({ contract_id: z.string().describe("Contract id, for example LF-001") }),
       outputSchema: contractSchema,
       annotations: READ_ONLY,
     },
@@ -283,6 +281,9 @@ export function createServer(ctx: ToolContext): McpServer {
       }
     },
   );
+
+  registerRuleTools(server, ctx);
+  if (options.apps) registerAppTools(server, options.apps);
 
   return server;
 }

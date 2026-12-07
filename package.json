@@ -1,13 +1,13 @@
 {
-  "name": "renewal-math-mcp",
+  "name": "sam-ask",
   "version": "0.1.0",
-  "description": "A small MCP server that does software renewal math (notice deadlines, uplift caps, true-up exposure, discount checks) over synthetic contract records.",
+  "description": "SAM Ask: an MCP server that answers software asset management questions with real math (notice deadlines, uplift caps, true-ups, discounts, fiscal year splits) over a fictional company's contracts.",
   "type": "module",
   "private": true,
   "license": "UNLICENSED",
   "main": "dist/index.js",
   "bin": {
-    "renewal-math-mcp": "dist/index.js"
+    "sam-ask": "dist/index.js"
   },
   "engines": {
     "node": ">=22.18"

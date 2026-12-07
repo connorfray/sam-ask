@@ -1,13 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { readFileSync } from "node:fs";
 import { loadContracts } from "../src/contracts.ts";
 import { roundMoney } from "../src/math.ts";
 import {
   getContract,
   listContracts,
   makeContext,
+  runDateStatus,
+  runDeadlineState,
   runDiscountVsList,
+  runFiscalYearSplit,
   runNoticeDeadline,
+  runPriceChange,
   runTrueUpExposure,
   runUpliftCheck,
 } from "../src/tools.ts";
@@ -19,6 +24,24 @@ describe("contract data", () => {
   test("has 15 records with unique ids", () => {
     assert.equal(contracts.length, 15);
     assert.equal(new Set(contracts.map((c) => c.id)).size, 15);
+  });
+
+  test("every vendor, product and reseller comes from the shared fictional company", () => {
+    const company = JSON.parse(readFileSync(new URL("../data/company.json", import.meta.url), "utf8")) as {
+      company: { name: string; departments: string[]; fiscal_year_start_month: number };
+      resellers: string[];
+      vendors: Array<{ vendor: string; products: string[]; category: string }>;
+    };
+    assert.equal(company.company.fiscal_year_start_month, ctx.rules.fiscalYearStartMonth);
+    for (const c of contracts) {
+      assert.equal(c.customer, company.company.name);
+      const vendor = company.vendors.find((v) => v.vendor === c.vendor);
+      assert.ok(vendor, `${c.id}: vendor ${c.vendor} is in company.json`);
+      assert.ok(vendor.products.includes(c.product), `${c.id}: product ${c.product} belongs to ${c.vendor}`);
+      assert.equal(c.category, vendor.category, `${c.id}: category`);
+      assert.ok(company.company.departments.includes(c.department), `${c.id}: department ${c.department}`);
+      if (c.reseller !== null) assert.ok(company.resellers.includes(c.reseller), `${c.id}: reseller`);
+    }
   });
 
   test("every record is internally consistent", () => {
@@ -79,41 +102,41 @@ describe("list_contracts and get_contract", () => {
   test("lists every contract by default", () => {
     const r = listContracts(ctx);
     assert.equal(r.count, 15);
-    assert.equal(r.contracts[0]?.id, "RM-001");
+    assert.equal(r.contracts[0]?.id, "LF-001");
   });
 
   test("filters by text and by auto-renew flag", () => {
     assert.deepEqual(
-      listContracts(ctx, { search: "oxbow" }).contracts.map((c) => c.id),
-      ["RM-005"],
+      listContracts(ctx, { search: "marrowstone" }).contracts.map((c) => c.id),
+      ["LF-005"],
     );
     assert.deepEqual(
       listContracts(ctx, { auto_renew: false }).contracts.map((c) => c.id),
-      ["RM-006", "RM-011"],
+      ["LF-006", "LF-011"],
     );
     assert.equal(listContracts(ctx, { search: "no such vendor" }).count, 0);
   });
 
   test("gets one contract, ignoring case and spaces in the id", () => {
-    assert.equal(getContract(ctx, { contract_id: " rm-007 " }).vendor, "Marrowstone Security");
+    assert.equal(getContract(ctx, { contract_id: " lf-007 " }).vendor, "Ironbark Security");
   });
 
   test("unknown id gives an error that lists the known ids", () => {
-    assert.throws(() => getContract(ctx, { contract_id: "RM-999" }), /No contract with id "RM-999".*RM-001/);
+    assert.throws(() => getContract(ctx, { contract_id: "LF-999" }), /No contract with id "LF-999".*LF-001/);
   });
 });
 
 describe("tools read from a contract record", () => {
   test("notice_deadline by contract id, using the context date", () => {
-    const r = runNoticeDeadline(ctx, { contract_id: "RM-003" });
-    assert.equal(r.contract_id, "RM-003");
+    const r = runNoticeDeadline(ctx, { contract_id: "LF-003" });
+    assert.equal(r.contract_id, "LF-003");
     assert.equal(r.today, "2027-01-15");
     assert.equal(r.raw_deadline, "2027-05-01");
     assert.equal(r.last_safe_notice_date, "2027-04-30");
   });
 
   test("notice_deadline: a direct value overrides the record", () => {
-    const r = runNoticeDeadline(ctx, { contract_id: "RM-001", notice_period_days: 30, today: "2027-05-01" });
+    const r = runNoticeDeadline(ctx, { contract_id: "LF-001", notice_period_days: 30, today: "2027-05-01" });
     assert.equal(r.raw_deadline, "2027-05-31");
     assert.equal(r.days_remaining_raw, 30);
   });
@@ -125,42 +148,42 @@ describe("tools read from a contract record", () => {
   });
 
   test("uplift_check by contract id", () => {
-    const r = runUpliftCheck(ctx, { contract_id: "RM-015" });
+    const r = runUpliftCheck(ctx, { contract_id: "LF-015" });
     assert.equal(r.allowed_max_price, 148320);
     assert.equal(r.overage_amount, 10080);
     assert.equal(r.pass, false);
   });
 
   test("uplift_check: zero cap and no cap come through from the record", () => {
-    assert.equal(runUpliftCheck(ctx, { contract_id: "RM-007" }).status, "over_cap");
-    assert.equal(runUpliftCheck(ctx, { contract_id: "RM-008" }).status, "no_cap");
+    assert.equal(runUpliftCheck(ctx, { contract_id: "LF-007" }).status, "over_cap");
+    assert.equal(runUpliftCheck(ctx, { contract_id: "LF-008" }).status, "no_cap");
   });
 
   test("uplift_check: an explicit null cap overrides the record's cap", () => {
-    const r = runUpliftCheck(ctx, { contract_id: "RM-001", uplift_cap_percent: null });
+    const r = runUpliftCheck(ctx, { contract_id: "LF-001", uplift_cap_percent: null });
     assert.equal(r.status, "no_cap");
   });
 
   test("uplift_check: what-if with a different proposed price", () => {
-    const r = runUpliftCheck(ctx, { contract_id: "RM-001", proposed_price: 126000 });
+    const r = runUpliftCheck(ctx, { contract_id: "LF-001", proposed_price: 126000 });
     assert.equal(r.status, "at_cap");
   });
 
   test("true_up_exposure by contract id", () => {
-    const r = runTrueUpExposure(ctx, { contract_id: "RM-005" });
+    const r = runTrueUpExposure(ctx, { contract_id: "LF-005" });
     assert.equal(r.over_deployment_units, 16);
     assert.equal(r.exposure_amount, 13440);
   });
 
   test("discount_vs_list by contract id uses the entitled quantity", () => {
-    const r = runDiscountVsList(ctx, { contract_id: "RM-001" });
+    const r = runDiscountVsList(ctx, { contract_id: "LF-001" });
     assert.equal(r.quantity, 500);
     assert.equal(r.shortfall_total, 9600);
   });
 
   test("a contract with no renewal quote gives a clear error", () => {
-    assert.throws(() => runUpliftCheck(ctx, { contract_id: "RM-011" }), /no renewal quote on record/);
-    assert.throws(() => runDiscountVsList(ctx, { contract_id: "RM-011" }), /no renewal quote on record/);
+    assert.throws(() => runUpliftCheck(ctx, { contract_id: "LF-011" }), /no renewal quote on record/);
+    assert.throws(() => runDiscountVsList(ctx, { contract_id: "LF-011" }), /no renewal quote on record/);
   });
 
   test("missing inputs with no contract give a clear error", () => {
@@ -174,5 +197,46 @@ describe("tools read from a contract record", () => {
     for (const run of [runNoticeDeadline, runUpliftCheck, runTrueUpExposure, runDiscountVsList]) {
       assert.throws(() => run(ctx, { contract_id: "NOPE" }), /No contract with id/);
     }
+  });
+});
+
+describe("judgement tools through the tool layer", () => {
+  test("date_status and deadline_state use the context date when no today is given", () => {
+    assert.equal(runDateStatus(ctx, { date: "2027-02-01" }).today, "2027-01-15");
+    assert.equal(runDateStatus(ctx, { date: "2027-02-01" }).status, "soon");
+    assert.equal(runDeadlineState(ctx, { deadline_date: "2027-01-10", source_kind: "unsigned_quote" }).state, "done");
+  });
+
+  test("fiscal_year_split by contract id covers the current term at the annual price", () => {
+    const one = runFiscalYearSplit(ctx, { contract_id: "LF-001" });
+    assert.equal(one.contract_id, "LF-001");
+    assert.equal(one.total_cost, 120000);
+    assert.deepEqual(one.portions.map((p) => [p.label, p.amount]), [["FY27", 120000]]);
+  });
+
+  test("fiscal_year_split by contract id: a three-year term costs three annual prices", () => {
+    const r = runFiscalYearSplit(ctx, { contract_id: "LF-002" });
+    assert.equal(r.total_days, 1096);
+    assert.equal(r.total_cost, 275400);
+    assert.deepEqual(r.portions.map((p) => [p.label, p.days]), [
+      ["FY25", 91],
+      ["FY26", 365],
+      ["FY27", 365],
+      ["FY28", 275],
+    ]);
+  });
+
+  test("fiscal_year_split: direct values override the record, and raw values work alone", () => {
+    const what = runFiscalYearSplit(ctx, { contract_id: "LF-001", total_cost: 129600, fiscal_year_start_month: 1 });
+    assert.deepEqual(what.portions.map((p) => p.label), ["FY26", "FY27"]);
+    assert.equal(what.total_cost, 129600);
+    const raw = runFiscalYearSplit(ctx, { start_date: "2027-01-01", end_date: "2027-12-31", total_cost: 36500 });
+    assert.equal(raw.contract_id, null);
+    assert.throws(() => runFiscalYearSplit(ctx, { start_date: "2027-01-01", end_date: "2027-12-31" }), /total_cost/);
+  });
+
+  test("price_change passes its inputs through", () => {
+    const r = runPriceChange(ctx, { previous_annual: 100000, current_annual: 133100, years_apart: 3 });
+    assert.equal(r.annualized_percent, 10);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * The six tools as plain functions. No MCP code here.
+ * The tools as plain functions. No MCP code here.
  *
  * Each tool takes a contract_id, raw values, or both. A value passed
  * directly always wins over the value on the contract record, so a model can
@@ -14,11 +14,25 @@ import {
   type NoticeDeadlineResult,
   type TrueUpExposureResult,
   type UpliftCheckResult,
+  daysBetween,
   discountVsList,
   noticeDeadline,
+  parseDate,
   trueUpExposure,
   upliftCheck,
 } from "./math.ts";
+import {
+  type DateStatusResult,
+  type DeadlineSource,
+  type DeadlineStateResult,
+  type DeadlineType,
+  type FiscalYearSplitResult,
+  type PriceChangeResult,
+  dateStatus,
+  deadlineState,
+  fiscalYearSplit,
+  priceChange,
+} from "./judgement.ts";
 import { DEFAULT_RULES, type Rules } from "./rules.ts";
 
 export interface ToolContext {
@@ -213,4 +227,105 @@ export function runDiscountVsList(
     ctx.rules,
   );
   return { contract_id: contract?.id ?? null, ...result };
+}
+
+// ---------- judgement tools (raw values only, see judgement.ts) ----------
+
+export interface DateStatusArgs {
+  date: string;
+  today?: string;
+  as_of?: string | null;
+  record_open?: boolean;
+}
+
+export function runDateStatus(ctx: ToolContext, args: DateStatusArgs): DateStatusResult {
+  return dateStatus(
+    { date: args.date, today: args.today ?? ctx.today(), asOf: args.as_of, recordOpen: args.record_open },
+    ctx.rules,
+  );
+}
+
+export interface FiscalYearSplitArgs {
+  contract_id?: string;
+  start_date?: string;
+  end_date?: string;
+  total_cost?: number;
+  fiscal_year_start_month?: number;
+}
+
+/**
+ * With a contract_id, the split covers the current term. The total cost is
+ * the annual price times the length of the term in years, counted by days.
+ */
+export function runFiscalYearSplit(
+  ctx: ToolContext,
+  args: FiscalYearSplitArgs,
+): WithContract<FiscalYearSplitResult> {
+  const contract = lookup(ctx, args.contract_id);
+  const startDate = need(args.start_date, contract?.term_start_date, "start_date");
+  const endDate = need(args.end_date, contract?.term_end_date, "end_date");
+  let totalCost = args.total_cost;
+  if (totalCost === undefined && contract) {
+    const termDays = daysBetween(parseDate(startDate, "start date"), parseDate(endDate, "end date")) + 1;
+    const years = Math.max(1, Math.round(termDays / 365.25));
+    totalCost = contract.annual_price * years;
+  }
+  const result = fiscalYearSplit(
+    {
+      startDate,
+      endDate,
+      totalCost: need(totalCost, undefined, "total_cost"),
+      fiscalYearStartMonth: args.fiscal_year_start_month,
+    },
+    ctx.rules,
+  );
+  return { contract_id: contract?.id ?? null, ...result };
+}
+
+export interface PriceChangeArgs {
+  previous_annual: number;
+  current_annual: number;
+  years_apart?: number;
+  previous_source_kind?: string | null;
+  current_source_kind?: string | null;
+}
+
+export function runPriceChange(ctx: ToolContext, args: PriceChangeArgs): PriceChangeResult {
+  return priceChange(
+    {
+      previousAnnual: args.previous_annual,
+      currentAnnual: args.current_annual,
+      yearsApart: args.years_apart,
+      previousSourceKind: args.previous_source_kind,
+      currentSourceKind: args.current_source_kind,
+    },
+    ctx.rules,
+  );
+}
+
+export interface DeadlineStateArgs {
+  deadline_date: string;
+  today?: string;
+  deadline_type?: DeadlineType;
+  source_kind?: DeadlineSource;
+  po_issued?: boolean;
+  not_renewing?: boolean;
+  current_term_end?: string | null;
+  deadline_term_end?: string | null;
+}
+
+export function runDeadlineState(ctx: ToolContext, args: DeadlineStateArgs): DeadlineStateResult {
+  return deadlineState(
+    {
+      deadlineDate: args.deadline_date,
+      today: args.today ?? ctx.today(),
+      deadlineType: args.deadline_type,
+      sourceKind: args.source_kind,
+      poIssued: args.po_issued,
+      notRenewing: args.not_renewing,
+      currentTermEnd: args.current_term_end,
+      deadlineTermEnd: args.deadline_term_end,
+    },
+    ctx.rules,
+  );
 }

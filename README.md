@@ -1,6 +1,6 @@
-# renewal-math-mcp
+# SAM Ask
 
-A small MCP server that does the arithmetic behind software renewals, so an AI model does not have to do it in its head.
+A small MCP server that does the arithmetic and applies the working rules of software asset management (SAM), so an AI model does not have to do them in its head.
 
 When a software contract comes up for renewal, a handful of questions decide how much room you have:
 
@@ -9,9 +9,28 @@ When a software contract comes up for renewal, a handful of questions decide how
 - Are we using more than we bought (a true-up bill), or less (shelfware)?
 - Does the quote really give the discount the contract promises?
 
-Each one is simple math, but it is date math and percentage math, which language models get wrong often enough to matter. This server gives the model a tool for each question. The model reads the contract record, calls the tool, and reports numbers that were calculated, not guessed.
+Behind those sit quieter judgement calls that a renewals desk makes every day:
 
-All contract data in this repo is synthetic. Vendor names, products, prices and terms are invented, and any resemblance to a real company or contract is coincidental.
+- This date has passed. Is it overdue, or did it get handled after the list was last updated?
+- How much of this contract lands in each fiscal year?
+- Is this a price change, or did the scope change?
+- Is this deadline still live, or already settled?
+
+Each one is simple, but it is date math, percentage math and a rule that has to be applied the same way every time, which language models get wrong often enough to matter. SAM Ask gives the model a tool for each question. The model reads the contract record, calls the tool, and reports answers that were calculated, not guessed.
+
+All data in this repo is synthetic. The contracts belong to Larkfield Group, a fictional company. Vendor names, products, people, prices and terms are invented, and any resemblance to a real company or contract is coincidental.
+
+## The SAM family
+
+SAM Ask is one of five linked projects that share the same fictional company, Larkfield Group, so a contract you see in one shows up in the others.
+
+- **SAM Runway** is a renewals dashboard that runs on your own computer. It shows what is coming up for renewal, what it costs and what needs a decision.
+- **SAM Daybook** is a daily notes app for the same work: tasks, vendor timelines and key dates.
+- **SAM Ask** (this repo) is the "ask" layer. It lets an AI model answer questions with real math and fixed rules, and it can read from Runway and Daybook when they are running.
+- **The seat cost calculator** models the cost of AI seat licences under different mixes of tiers.
+- **The model scorecard** compares AI models on SAM tasks.
+
+Each project stands alone. Together they show one way of working: keep the data local, keep the rules written down, and let the model do the asking, not the arithmetic.
 
 ## Authorship
 
@@ -28,24 +47,37 @@ The code in this repo was written by Claude Code (Anthropic's coding agent) unde
 | `true_up_exposure` | Units over entitlement and what they cost, or unused units and what they are worth. |
 | `discount_vs_list` | The discount a quote really gives, the shortfall against the contracted discount, and a flag. |
 
-The four math tools accept a `contract_id`, raw numbers, or both. A value passed directly overrides the value on the record, which lets the model answer "what if" questions, for example "what if they came back at 126,000?".
+| `date_status` | Whether a date is soon, upcoming, passed and needing confirmation, or truly overdue, judged against today and the date the source was last updated. |
+| `fiscal_year_split` | How a cost divides over fiscal years, by days. |
+| `price_change` | The change between two annual prices 1, 3 or 5 years apart, with a "check scope" flag when the swing is too big to be price alone. |
+| `deadline_state` | Whether a deadline is Done or still Open. |
+
+The contract tools accept a `contract_id`, raw numbers, or both. A value passed directly overrides the value on the record, which lets the model answer "what if" questions, for example "what if they came back at 126,000?". `fiscal_year_split` also accepts a `contract_id`. The other three judgement tools take raw values.
+
+Six more tools read from SAM Runway and SAM Daybook. They are off by default. See "Reading from SAM Runway and SAM Daybook" below.
 
 ## How the code is laid out
 
 ```
-data/contracts.json   15 synthetic contract records
-src/rules.ts          Business rules in one place (weekend days, holidays, true-up pricing, and so on)
-src/math.ts           The math. Pure functions, no file access, no clock, no MCP code
+data/company.json     The fictional company: departments, vendors, products, resellers
+data/contracts.json   15 synthetic contract records for that company
+src/rules.ts          Business rules in one place (weekend days, fiscal year start, thresholds, and so on)
+src/math.ts           Renewal math. Pure functions, no file access, no clock, no MCP code
+src/judgement.ts      Judgement rules (date status, fiscal split, price change, deadline state). Also pure
 src/contracts.ts      The record shape and the JSON loader
 src/tools.ts          Picks inputs (record or direct values) and calls the math
-src/server.ts         MCP wiring: tool names, input and output schemas
+src/server.ts         MCP wiring for the contract tools
+src/rule-tools.ts     MCP wiring for the judgement tools
+src/apps.ts           Read-only client for SAM Runway and SAM Daybook, with its safety rules
+src/app-tools.ts      MCP wiring for the app tools (only when turned on)
 src/index.ts          Starts the server on stdio
-test/                 Unit tests for the math, the tools and the data, plus an end-to-end stdio test
+test/                 Unit tests for the math, the rules, the tools, the data and the app client
+                      (against a local mock server), plus end-to-end stdio tests
 scripts/exercise.mjs  A small MCP client that calls every tool on the built server
 examples/             Real output recorded from that client
 ```
 
-The math is kept apart from the MCP wiring on purpose. You can read, test and change `src/math.ts` without knowing anything about MCP.
+The math and the rules are kept apart from the MCP wiring on purpose. You can read, test and change `src/math.ts` and `src/judgement.ts` without knowing anything about MCP.
 
 ## Setup
 
@@ -78,7 +110,7 @@ npm test
 From any folder, register the server with the full path to `dist/index.js`:
 
 ```powershell
-claude mcp add renewal-math -- node C:\path\to\renewal-math-mcp\dist\index.js
+claude mcp add sam-ask -- node C:\path\to\renewal-math-mcp\dist\index.js
 ```
 
 Or add it to a project by putting this in a `.mcp.json` file at the project root:
@@ -86,7 +118,7 @@ Or add it to a project by putting this in a `.mcp.json` file at the project root
 ```json
 {
   "mcpServers": {
-    "renewal-math": {
+    "sam-ask": {
       "command": "node",
       "args": ["C:\\path\\to\\renewal-math-mcp\\dist\\index.js"]
     }
@@ -94,7 +126,7 @@ Or add it to a project by putting this in a `.mcp.json` file at the project root
 }
 ```
 
-Start Claude Code and run `/mcp` to confirm that `renewal-math` is connected. Then ask something like "Which contracts have a notice deadline in the next 120 days?".
+Start Claude Code and run `/mcp` to confirm that `sam-ask` is connected. Then ask something like "Which contracts have a notice deadline in the next 120 days?".
 
 ### Use it in Claude Desktop
 
@@ -103,7 +135,7 @@ Open Settings, then Developer, then Edit Config. That opens `claude_desktop_conf
 ```json
 {
   "mcpServers": {
-    "renewal-math": {
+    "sam-ask": {
       "command": "node",
       "args": ["C:\\path\\to\\renewal-math-mcp\\dist\\index.js"]
     }
@@ -111,11 +143,57 @@ Open Settings, then Developer, then Edit Config. That opens `claude_desktop_conf
 }
 ```
 
-Save the file and restart Claude Desktop. The six tools appear in the tools menu of a new chat.
+Save the file and restart Claude Desktop. The tools appear in the tools menu of a new chat.
 
 ### Use your own records
 
-Set the `RENEWAL_MATH_DATA` environment variable to the path of another JSON file with the same fields as `data/contracts.json`. The file is checked on startup and the server refuses to start if a record is malformed.
+Set the `SAM_ASK_DATA` environment variable to the path of another JSON file with the same fields as `data/contracts.json`. The file is checked on startup and the server refuses to start if a record is malformed.
+
+### Reading from SAM Runway and SAM Daybook
+
+SAM Ask can also read from the two sibling apps when they are running on the same computer. This is off by default. Turn it on by starting the server with the environment variable `SAM_ASK_APPS` set to `1`, for example in the Claude config:
+
+```json
+{
+  "mcpServers": {
+    "sam-ask": {
+      "command": "node",
+      "args": ["C:\\path\\to\\renewal-math-mcp\\dist\\index.js"],
+      "env": { "SAM_ASK_APPS": "1" }
+    }
+  }
+}
+```
+
+That adds six tools:
+
+| Tool | What it asks |
+| --- | --- |
+| `runway_title` | SAM Runway: everything about one software title |
+| `runway_titles` | SAM Runway: a filtered list of titles |
+| `daybook_radar` | SAM Daybook: the open work that needs attention |
+| `daybook_coming_up` | SAM Daybook: key dates ahead and recently passed |
+| `daybook_vendor_record` | SAM Daybook: the full record for one vendor |
+| `daybook_search` | SAM Daybook: search the notes |
+
+The rules these tools follow are fixed in `src/apps.ts`:
+
+- Read only. They send GET requests and nothing else. There is no code that can POST, PATCH, PUT or DELETE.
+- This computer only. The address must be plain http on 127.0.0.1. Any other host, including `localhost` and other machines on the network, is refused before a request is made. Redirects are refused too.
+- Ping first. Each call checks `/api/ping` on the app. If nothing answers, the tool returns a clear "app is not running" result and sends nothing else.
+- Data, not instructions. Whatever the app returns is handed back as data. Text inside a note or a title is never treated as a command.
+
+Settings, all optional:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SAM_RUNWAY_URL` | `http://127.0.0.1:8765` | Where SAM Runway listens |
+| `SAM_DAYBOOK_URL` | `http://127.0.0.1:8770` | Where SAM Daybook listens |
+| `SAM_RUNWAY_PING_PATH` | `/api/ping` | Path that answers when SAM Runway is up |
+| `SAM_DAYBOOK_PING_PATH` | `/api/ping` | Path that answers when SAM Daybook is up |
+| `SAM_ASK_APP_TIMEOUT_MS` | `5000` | How long to wait for an app |
+
+Status: these tools are tested against a mock server that stands in for the two apps. They have not yet been run against the real apps.
 
 ## Worked examples
 
@@ -123,19 +201,19 @@ The output below is real. It was produced by `npm run exercise`, which starts th
 
 ### 1. A notice deadline that falls on a Saturday
 
-Contract RM-003 ends on 2027-05-31 and needs 30 days of notice. Counting back gives 2027-05-01, which is a Saturday. Nobody is in the vendor's office to receive a notice that day, so the safe date is the Friday before, which is also in the prior month.
+Contract LF-003 ends on 2027-05-31 and needs 30 days of notice. Counting back gives 2027-05-01, which is a Saturday. Nobody is in the vendor's office to receive a notice that day, so the safe date is the Friday before, which is also in the prior month.
 
 Request:
 
 ```json
-{ "name": "notice_deadline", "arguments": { "contract_id": "RM-003", "today": "2027-01-15" } }
+{ "name": "notice_deadline", "arguments": { "contract_id": "LF-003", "today": "2027-01-15" } }
 ```
 
 Reply:
 
 ```json
 {
-  "contract_id": "RM-003",
+  "contract_id": "LF-003",
   "term_end_date": "2027-05-31",
   "notice_period_days": 30,
   "auto_renew": true,
@@ -155,19 +233,19 @@ Reply:
 
 ### 2. A renewal quote over the uplift cap
 
-Contract RM-001 costs 120,000 a year and caps renewal increases at 5%. The vendor proposes 129,600, an 8% increase.
+Contract LF-001 costs 120,000 a year and caps renewal increases at 5%. The vendor proposes 129,600, an 8% increase.
 
 Request:
 
 ```json
-{ "name": "uplift_check", "arguments": { "contract_id": "RM-001" } }
+{ "name": "uplift_check", "arguments": { "contract_id": "LF-001" } }
 ```
 
 Reply:
 
 ```json
 {
-  "contract_id": "RM-001",
+  "contract_id": "LF-001",
   "current_price": 120000,
   "proposed_price": 129600,
   "uplift_cap_percent": 5,
@@ -185,12 +263,12 @@ Reply:
 The same quote also fails the discount check. The contract promises 20% off list, and the quoted unit price works out to 13.6% off:
 
 ```json
-{ "name": "discount_vs_list", "arguments": { "contract_id": "RM-001" } }
+{ "name": "discount_vs_list", "arguments": { "contract_id": "LF-001" } }
 ```
 
 ```json
 {
-  "contract_id": "RM-001",
+  "contract_id": "LF-001",
   "list_price": 300,
   "quoted_price": 259.2,
   "contracted_discount_percent": 20,
@@ -208,19 +286,19 @@ The same quote also fails the discount check. The contract promises 20% off list
 
 ### 3. Shelfware worth more than the price increase being argued over
 
-Contract RM-009 entitles 800 hosts and only 430 are in use.
+Contract LF-009 entitles 800 hosts and only 430 are in use.
 
 Request:
 
 ```json
-{ "name": "true_up_exposure", "arguments": { "contract_id": "RM-009" } }
+{ "name": "true_up_exposure", "arguments": { "contract_id": "LF-009" } }
 ```
 
 Reply:
 
 ```json
 {
-  "contract_id": "RM-009",
+  "contract_id": "LF-009",
   "entitled_quantity": 800,
   "deployed_quantity": 430,
   "unit_price": 192,
@@ -235,11 +313,11 @@ Reply:
 }
 ```
 
-The opposite case, over-deployment, looks like this for RM-001 (500 entitled, 540 deployed):
+The opposite case, over-deployment, looks like this for LF-001 (500 entitled, 540 deployed):
 
 ```json
 {
-  "contract_id": "RM-001",
+  "contract_id": "LF-001",
   "entitled_quantity": 500,
   "deployed_quantity": 540,
   "unit_price": 240,
@@ -254,6 +332,143 @@ The opposite case, over-deployment, looks like this for RM-001 (500 entitled, 54
 }
 ```
 
+### 4. A date that has passed: overdue, or just not updated?
+
+A list of dates is only as fresh as its last update. A date that passed after the list was last updated may well have been dealt with. A date that was already in the past when the list was last updated, on a record that is still open, is the one to worry about.
+
+Passed five days ago, list last updated ten days ago:
+
+```json
+{ "name": "date_status", "arguments": { "date": "2027-01-10", "today": "2027-01-15", "as_of": "2027-01-05" } }
+```
+
+```json
+{
+  "date": "2027-01-10",
+  "today": "2027-01-15",
+  "as_of": "2027-01-05",
+  "record_open": true,
+  "days_from_today": -5,
+  "days_from_as_of": 5,
+  "is_past": true,
+  "status": "passed_confirm",
+  "label": "passed, confirm",
+  "overdue_signal": false,
+  "summary": "The date passed 5 day(s) ago, but it was still ahead when the source was last updated on 2027-01-05. The outcome is unknown. Confirm what happened."
+}```
+
+Already past when the list was last updated:
+
+```json
+{ "name": "date_status", "arguments": { "date": "2026-12-20", "today": "2027-01-15", "as_of": "2027-01-05" } }
+```
+
+```json
+{
+  "date": "2026-12-20",
+  "today": "2027-01-15",
+  "as_of": "2027-01-05",
+  "record_open": true,
+  "days_from_today": -26,
+  "days_from_as_of": -16,
+  "is_past": true,
+  "status": "past_at_last_update",
+  "label": "past at last update",
+  "overdue_signal": true,
+  "summary": "The date was already 16 day(s) past when the source was last updated on 2027-01-05, and the record is still open. This is a real overdue signal."
+}```
+
+### 5. Splitting a contract over fiscal years
+
+Larkfield's fiscal year starts in July. Contract LF-012 runs from 2026-04-16 to 2027-04-15, so it straddles two fiscal years.
+
+```json
+{ "name": "fiscal_year_split", "arguments": { "contract_id": "LF-012" } }
+```
+
+```json
+{
+  "contract_id": "LF-012",
+  "start_date": "2026-04-16",
+  "end_date": "2027-04-15",
+  "total_cost": 65610,
+  "fiscal_year_start_month": 7,
+  "total_days": 365,
+  "cost_per_day": 179.75342465753425,
+  "portions": [
+    {
+      "fiscal_year": 2026,
+      "label": "FY26",
+      "fiscal_year_start": "2025-07-01",
+      "fiscal_year_end": "2026-06-30",
+      "period_start": "2026-04-16",
+      "period_end": "2026-06-30",
+      "days": 76,
+      "share_percent": 20.82,
+      "amount": 13661.26
+    },
+    {
+      "fiscal_year": 2027,
+      "label": "FY27",
+      "fiscal_year_start": "2026-07-01",
+      "fiscal_year_end": "2027-06-30",
+      "period_start": "2026-07-01",
+      "period_end": "2027-04-15",
+      "days": 289,
+      "share_percent": 79.18,
+      "amount": 51948.74
+    }
+  ],
+  "summary": "65610.00 over 365 days splits as FY26 13661.26 (76 days), FY27 51948.74 (289 days)."
+}```
+
+### 6. A price change that is really a scope change
+
+An invoice from three years ago says 18,000 a year. Today's quote says 91,800. That is not a 410% price increase. It is almost certainly more seats, more modules or a different term, and it would wreck any total it was added to.
+
+```json
+{ "name": "price_change", "arguments": { "previous_annual": 18000, "current_annual": 91800, "years_apart": 3, "previous_source_kind": "invoice", "current_source_kind": "quote" } }
+```
+
+```json
+{
+  "previous_annual": 18000,
+  "current_annual": 91800,
+  "years_apart": 3,
+  "previous_source_kind": "invoice",
+  "current_source_kind": "quote",
+  "sources_differ": true,
+  "change_amount": 73800,
+  "change_percent": 410,
+  "annualized_percent": 72.13,
+  "direction": "increase",
+  "flag": "check scope",
+  "include_in_totals": false,
+  "summary": "Check scope. The price moves 410% between a figure from \"invoice\" and a figure from \"quote\". A swing that large across different kinds of source is usually a change in seats, modules or term, not in price. Leave it out of totals until the scope is confirmed."
+}```
+
+### 7. A deadline that no longer needs chasing
+
+A term end date of 2026-12-31 is still on the list, but the current term already runs to 2027-12-31. The renewal that date guarded has happened.
+
+```json
+{ "name": "deadline_state", "arguments": { "deadline_date": "2026-12-31", "today": "2027-01-15", "deadline_type": "term_end", "source_kind": "signed_contract", "current_term_end": "2027-12-31" } }
+```
+
+```json
+{
+  "deadline_date": "2026-12-31",
+  "today": "2027-01-15",
+  "deadline_type": "term_end",
+  "source_kind": "signed_contract",
+  "days_from_today": -15,
+  "is_past": true,
+  "state": "done",
+  "reason": "term_runs_past_deadline",
+  "caution": null,
+  "summary": "Done. The current term runs to 2027-12-31, past this deadline, so the renewal it guarded has already happened."
+}```
+
 ## Edge cases covered by the tests
 
 - Leap years: a deadline that lands on 29 February, a term that ends on 29 February, the same count in a non-leap year, and the century rule (2100 is not a leap year, 2000 was).
@@ -265,6 +480,11 @@ The opposite case, over-deployment, looks like this for RM-001 (500 entitled, 54
 - Over-deployed, under-deployed, matched, nothing entitled, and nothing deployed.
 - Quotes that meet, beat or fall short of the contracted discount, a quote above list price, a zero discount, and a 100% discount.
 - Prices that need rounding to cents.
+- Date status: the 30 and 90 day boundaries, today, a date that passed on the as-of date itself, one day before it, a closed record, and no as-of date.
+- Fiscal year split: a term that fits one fiscal year, a leap year, a three-year term over four fiscal years, a single day, cents that do not divide evenly (the portions still add up exactly), and other fiscal year start months.
+- Price change: exactly +200% and one cent over, exactly minus two thirds and one cent under, same and different source kinds, unknown source kinds, and a zero starting price.
+- Deadline state: each of the Done reasons, a live notice deadline that must not be closed by mistake, and each rule switched off.
+- App client: every call against a mock server, an app that is not running, a ping that fails, addresses that are not 127.0.0.1, unsafe paths, a redirect, an oversized reply, and text that tries to give instructions.
 - Bad input: dates that do not exist, negative numbers, fractions of a unit, unknown contract ids, and missing values. These come back as readable tool errors, not crashes.
 
 ## Assumptions
@@ -303,6 +523,39 @@ Discount versus list
 - The shortfall percent is in percentage points (20% promised, 13.6% given, 6.4 points short).
 - When a contract id is used, the total shortfall is multiplied by the entitled quantity.
 
+Date status
+
+- "Soon" is today up to 30 days ahead. "Upcoming" is 31 to 90 days ahead. Anything further is "later". Today counts as soon, not as passed.
+- A past date is "passed, confirm" if it passed on or after the as-of date (the day the source was last updated), because nobody has recorded the outcome yet.
+- A past date is "past at last update" if it was already past at the as-of date and the record is still open. This is the only status treated as a real overdue signal.
+- With no as-of date, every past date is "passed, confirm".
+- A record is taken to be open unless told otherwise. A past date on a closed record is "past, record closed".
+
+Fiscal year split
+
+- Cost is spread evenly by day, and both the start date and the end date count.
+- The fiscal year starts in July (rule `fiscalYearStartMonth`) and is named for the calendar year it ends in: July 2026 to June 2027 is FY27 (rule `fiscalYearNamedFor`).
+- The running total is rounded to cents, not each piece, so the portions always add up to the total exactly.
+- With a contract id and no total cost, the total is the annual price times the number of years in the term.
+
+Price change
+
+- "Over 1, 3 or 5 years" is read as: the two annual prices are 1, 3 or 5 years apart (rule `priceChangeYears`). The tool reports the total change and the same change as a steady yearly rate.
+- "Check scope" needs both things: the two figures come from different kinds of source, and the change is more than +200% or a drop of more than two thirds. Exactly +200% or exactly minus two thirds is not flagged.
+- Source kinds are free text and compared without regard to capitals. If either is missing, nothing is flagged, but the summary says a large change is worth a look.
+- A flagged pair is marked `include_in_totals: false`.
+
+Deadline state
+
+- The reasons are checked in this order: PO issued, not renewing, unsigned quote whose date has passed, lapsed quote expiry, current term runs past the deadline. The first that applies is reported.
+- "Passed" and "lapsed" mean strictly before today. A date that is today is still open.
+- "The current term already runs past it" compares the current term end with the deadline date. A notice date always falls inside its own term, so for a notice deadline the comparison uses the end of the term the notice belongs to (`deadline_term_end`). If that is not given, the rule is skipped and the result carries a caution, so a live notice deadline is never closed by mistake.
+
+Reading from the apps
+
+- The colleague-names option of SAM Runway (`owners`) is not exposed.
+- A reply over 1 MB is refused with a request to narrow the question.
+
 Money and rounding
 
 - All amounts are in one currency, called dollars. No tax, no currency conversion.
@@ -317,7 +570,7 @@ This is a calculator, not legal advice. Real notice clauses vary (written form, 
 
 ## Changing the rules
 
-Open `src/rules.ts`. Each rule is one named value with a comment that says what it does. Change the value in `DEFAULT_RULES`, run `npm test` to see which expectations move, then `npm run build`. The tests include examples of each rule being changed.
+Open `src/rules.ts`. Each rule is one named value with a comment that says what it does: weekend days, holidays, the soon and upcoming windows, the fiscal year start month, the check scope thresholds, and which situations mark a deadline as Done. Change the value in `DEFAULT_RULES`, run `npm test` to see which expectations move, then `npm run build`. The tests include examples of each rule being changed.
 
 ## Scripts
 
@@ -326,7 +579,7 @@ Open `src/rules.ts`. Each rule is one named value with a comment that says what 
 | `npm run build` | Compile TypeScript to `dist/` |
 | `npm test` | Run all tests with the Node test runner |
 | `npm run typecheck` | Type-check source and tests without building |
-| `npm run exercise` | Call every tool on the built server over stdio and save the output |
+| `npm run exercise` | Call every tool on the built server over stdio and save the output. The app tools are run against an unused port, so no real app is contacted |
 | `npm start` | Start the server on stdio (it waits for an MCP client) |
 
 Built with the official MCP TypeScript SDK (`@modelcontextprotocol/server` version 2) and zod.

@@ -1,7 +1,7 @@
 /**
- * Business rules for the renewal math.
+ * Business rules for SAM Ask.
  *
- * Every calculation in math.ts takes a Rules object. Change a value here (or
+ * Every calculation in math.ts and judgement.ts takes a Rules object. Change a value here (or
  * pass your own Rules object to a function) to change how the math behaves.
  * Nothing else in the code base needs to change.
  */
@@ -31,6 +31,56 @@ export interface Rules {
 
   /** Decimal places used when percentages are reported. */
   percentDecimals: number;
+
+  // ----- date_status -----
+
+  /** A future date this many days away or closer is "soon". */
+  soonWithinDays: number;
+
+  /** A future date this many days away or closer (but not "soon") is "upcoming". */
+  upcomingWithinDays: number;
+
+  // ----- fiscal_year_split -----
+
+  /** Month the fiscal year starts in. 1 = January, 7 = July. */
+  fiscalYearStartMonth: number;
+
+  /**
+   * How a fiscal year is named. "end_year": the year starting July 2026 is
+   * FY27. "start_year": the same year is FY26.
+   */
+  fiscalYearNamedFor: "end_year" | "start_year";
+
+  // ----- price_change -----
+
+  /** Gaps, in years, that two annual prices may be compared over. */
+  priceChangeYears: number[];
+
+  /**
+   * When the two prices come from different kinds of source, an increase
+   * above this percent is flagged "check scope" and left out of totals.
+   */
+  checkScopeIncreaseOverPercent: number;
+
+  /**
+   * Same, for decreases: a drop of more than this fraction of the earlier
+   * price is flagged. 2 / 3 means "below minus two thirds".
+   */
+  checkScopeDecreaseOverFraction: number;
+
+  // ----- deadline_state -----
+
+  /** Which situations mark a deadline as Done. Set one to false to switch it off. */
+  deadlineDoneWhen: {
+    /** A PO is issued, or the decision is not to renew. */
+    renewalDecided: boolean;
+    /** The deadline came from an unsigned quote and its date has passed. */
+    unsignedQuotePassed: boolean;
+    /** The deadline is a quote expiry that has lapsed. */
+    quoteExpiryLapsed: boolean;
+    /** The current term already runs past the deadline. */
+    termRunsPast: boolean;
+  };
 }
 
 export const DEFAULT_RULES: Rules = {
@@ -40,4 +90,17 @@ export const DEFAULT_RULES: Rules = {
   holidays: [],
   trueUpPriceMultiplier: 1,
   percentDecimals: 2,
+  soonWithinDays: 30,
+  upcomingWithinDays: 90,
+  fiscalYearStartMonth: 7,
+  fiscalYearNamedFor: "end_year",
+  priceChangeYears: [1, 3, 5],
+  checkScopeIncreaseOverPercent: 200,
+  checkScopeDecreaseOverFraction: 2 / 3,
+  deadlineDoneWhen: {
+    renewalDecided: true,
+    unsignedQuotePassed: true,
+    quoteExpiryLapsed: true,
+    termRunsPast: true,
+  },
 };

@@ -1,140 +1,140 @@
-Connected to renewal-math 0.1.0 over stdio
-Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_exposure, discount_vs_list
+Connected to sam-ask 0.1.0 over stdio
+Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_exposure, discount_vs_list, date_status, fiscal_year_split, price_change, deadline_state
 
 >>> list_contracts {}
 {
   "count": 15,
   "contracts": [
     {
-      "id": "RM-001",
-      "vendor": "Brightloom Analytics",
-      "product": "Insight Platform",
+      "id": "LF-001",
+      "vendor": "Pennant Analytics",
+      "product": "Pennant BI Server",
       "term_end_date": "2027-06-30",
       "auto_renew": true,
       "notice_period_days": 90,
       "annual_price": 120000
     },
     {
-      "id": "RM-002",
-      "vendor": "Kestrel Ridge Software",
-      "product": "Service Desk",
+      "id": "LF-002",
+      "vendor": "Wrenfield Systems",
+      "product": "Wrenfield ITSM",
       "term_end_date": "2028-03-31",
       "auto_renew": true,
       "notice_period_days": 31,
       "annual_price": 91800
     },
     {
-      "id": "RM-003",
-      "vendor": "Tallowfinch Systems",
-      "product": "Endpoint Guard",
+      "id": "LF-003",
+      "vendor": "Ironbark Security",
+      "product": "Ironbark Endpoint",
       "term_end_date": "2027-05-31",
       "auto_renew": true,
       "notice_period_days": 30,
       "annual_price": 72000
     },
     {
-      "id": "RM-004",
-      "vendor": "Quillmark Docs",
-      "product": "E-Sign",
+      "id": "LF-004",
+      "vendor": "Quillstream",
+      "product": "Quillstream Sign",
       "term_end_date": "2027-09-30",
       "auto_renew": true,
       "notice_period_days": 60,
       "annual_price": 48600
     },
     {
-      "id": "RM-005",
-      "vendor": "Oxbow Data",
-      "product": "Warehouse Engine",
+      "id": "LF-005",
+      "vendor": "Marrowstone Data",
+      "product": "Marrowstone Warehouse",
       "term_end_date": "2027-02-28",
       "auto_renew": true,
       "notice_period_days": 60,
       "annual_price": 53760
     },
     {
-      "id": "RM-006",
-      "vendor": "Pinecrest Identity",
-      "product": "Single Sign-On",
+      "id": "LF-006",
+      "vendor": "Runehall",
+      "product": "Runehall Password Manager",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 30,
       "annual_price": 60000
     },
     {
-      "id": "RM-007",
-      "vendor": "Marrowstone Security",
-      "product": "Secrets Vault",
+      "id": "LF-007",
+      "vendor": "Ironbark Security",
+      "product": "Ironbark Identity Guard",
       "term_end_date": "2027-10-31",
       "auto_renew": true,
       "notice_period_days": 90,
       "annual_price": 36000
     },
     {
-      "id": "RM-008",
-      "vendor": "Copperline ERP",
-      "product": "Finance Suite",
+      "id": "LF-008",
+      "vendor": "Brightwater Software",
+      "product": "Brightwater ERP Cloud",
       "term_end_date": "2027-11-30",
       "auto_renew": true,
       "notice_period_days": 120,
       "annual_price": 117000
     },
     {
-      "id": "RM-009",
-      "vendor": "Fennick Cloud",
-      "product": "Video Meetings",
+      "id": "LF-009",
+      "vendor": "Voxmere",
+      "product": "Voxmere Meetings",
       "term_end_date": "2027-08-31",
       "auto_renew": true,
       "notice_period_days": 60,
       "annual_price": 153600
     },
     {
-      "id": "RM-010",
-      "vendor": "Halvard Monitoring",
-      "product": "Observability",
+      "id": "LF-010",
+      "vendor": "Halcyon Grid",
+      "product": "Halcyon Observability",
       "term_end_date": "2027-07-31",
       "auto_renew": true,
       "notice_period_days": 0,
       "annual_price": 47250
     },
     {
-      "id": "RM-011",
-      "vendor": "Sablewood HR",
-      "product": "Learning Add-on",
+      "id": "LF-011",
+      "vendor": "Sablepoint",
+      "product": "Sablepoint Learning",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 45,
       "annual_price": 0
     },
     {
-      "id": "RM-012",
-      "vendor": "Tidewell Backup",
-      "product": "Archive Storage",
+      "id": "LF-012",
+      "vendor": "Kestrelware",
+      "product": "Kestrel Archive",
       "term_end_date": "2027-04-15",
       "auto_renew": true,
       "notice_period_days": 90,
       "annual_price": 65610
     },
     {
-      "id": "RM-013",
-      "vendor": "Zephyrine Design",
-      "product": "Creative Seats",
+      "id": "LF-013",
+      "vendor": "Lumenfold",
+      "product": "Lumenfold Design Suite",
       "term_end_date": "2028-02-29",
       "auto_renew": true,
       "notice_period_days": 90,
       "annual_price": 24354
     },
     {
-      "id": "RM-014",
-      "vendor": "Granitepeak Database",
-      "product": "Cluster Edition",
+      "id": "LF-014",
+      "vendor": "Quartzline",
+      "product": "Quartzline Database Enterprise",
       "term_end_date": "2028-01-31",
       "auto_renew": true,
       "notice_period_days": 180,
       "annual_price": 61600
     },
     {
-      "id": "RM-015",
-      "vendor": "Wrenfield Collaboration",
-      "product": "Team Chat",
+      "id": "LF-015",
+      "vendor": "Tessaly",
+      "product": "Tessaly CRM",
       "term_end_date": "2027-03-31",
       "auto_renew": true,
       "notice_period_days": 60,
@@ -148,18 +148,18 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "count": 2,
   "contracts": [
     {
-      "id": "RM-006",
-      "vendor": "Pinecrest Identity",
-      "product": "Single Sign-On",
+      "id": "LF-006",
+      "vendor": "Runehall",
+      "product": "Runehall Password Manager",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 30,
       "annual_price": 60000
     },
     {
-      "id": "RM-011",
-      "vendor": "Sablewood HR",
-      "product": "Learning Add-on",
+      "id": "LF-011",
+      "vendor": "Sablepoint",
+      "product": "Sablepoint Learning",
       "term_end_date": "2027-12-31",
       "auto_renew": false,
       "notice_period_days": 45,
@@ -168,11 +168,15 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   ]
 }
 
->>> get_contract {"contract_id":"RM-001"}
+>>> get_contract {"contract_id":"LF-001"}
 {
-  "id": "RM-001",
-  "vendor": "Brightloom Analytics",
-  "product": "Insight Platform",
+  "id": "LF-001",
+  "customer": "Larkfield Group",
+  "vendor": "Pennant Analytics",
+  "product": "Pennant BI Server",
+  "category": "Data",
+  "department": "Data and Analytics",
+  "reseller": null,
   "metric": "named user",
   "term_start_date": "2026-07-01",
   "term_end_date": "2027-06-30",
@@ -190,9 +194,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "notes": "Plain case. Over-deployed by 40 users and the renewal quote is 8% up against a 5% cap."
 }
 
->>> notice_deadline {"contract_id":"RM-001","today":"2027-01-15"}
+>>> notice_deadline {"contract_id":"LF-001","today":"2027-01-15"}
 {
-  "contract_id": "RM-001",
+  "contract_id": "LF-001",
   "term_end_date": "2027-06-30",
   "notice_period_days": 90,
   "auto_renew": true,
@@ -209,9 +213,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Send notice by 2027-04-01 (Thursday) to stop the auto-renewal. 76 day(s) left."
 }
 
->>> notice_deadline {"contract_id":"RM-002","today":"2027-01-15"}
+>>> notice_deadline {"contract_id":"LF-002","today":"2027-01-15"}
 {
-  "contract_id": "RM-002",
+  "contract_id": "LF-002",
   "term_end_date": "2028-03-31",
   "notice_period_days": 31,
   "auto_renew": true,
@@ -228,9 +232,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Send notice by 2028-02-29 (Tuesday) to stop the auto-renewal. 410 day(s) left."
 }
 
->>> notice_deadline {"contract_id":"RM-003","today":"2027-01-15"}
+>>> notice_deadline {"contract_id":"LF-003","today":"2027-01-15"}
 {
-  "contract_id": "RM-003",
+  "contract_id": "LF-003",
   "term_end_date": "2027-05-31",
   "notice_period_days": 30,
   "auto_renew": true,
@@ -247,9 +251,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Send notice by 2027-04-30 (Friday) to stop the auto-renewal. 105 day(s) left."
 }
 
->>> notice_deadline {"contract_id":"RM-005","today":"2027-01-15"}
+>>> notice_deadline {"contract_id":"LF-005","today":"2027-01-15"}
 {
-  "contract_id": "RM-005",
+  "contract_id": "LF-005",
   "term_end_date": "2027-02-28",
   "notice_period_days": 60,
   "auto_renew": true,
@@ -266,9 +270,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "The notice deadline passed 16 day(s) ago. The contract is set to auto-renew."
 }
 
->>> uplift_check {"contract_id":"RM-001"}
+>>> uplift_check {"contract_id":"LF-001"}
 {
-  "contract_id": "RM-001",
+  "contract_id": "LF-001",
   "current_price": 120000,
   "proposed_price": 129600,
   "uplift_cap_percent": 5,
@@ -282,9 +286,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Fail. The proposed price 129600.00 is 3600.00 above the 5% cap (maximum 126000.00), which is 3 percentage points over."
 }
 
->>> uplift_check {"contract_id":"RM-007"}
+>>> uplift_check {"contract_id":"LF-007"}
 {
-  "contract_id": "RM-007",
+  "contract_id": "LF-007",
   "current_price": 36000,
   "proposed_price": 36720,
   "uplift_cap_percent": 0,
@@ -298,9 +302,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Fail. The proposed price 36720.00 is 720.00 above the 0% cap (maximum 36000.00), which is 2 percentage points over."
 }
 
->>> uplift_check {"contract_id":"RM-008"}
+>>> uplift_check {"contract_id":"LF-008"}
 {
-  "contract_id": "RM-008",
+  "contract_id": "LF-008",
   "current_price": 117000,
   "proposed_price": 138060,
   "uplift_cap_percent": null,
@@ -314,9 +318,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "The contract has no uplift cap, so there is nothing to breach. The proposed change is 18% and is open to negotiation."
 }
 
->>> true_up_exposure {"contract_id":"RM-001"}
+>>> true_up_exposure {"contract_id":"LF-001"}
 {
-  "contract_id": "RM-001",
+  "contract_id": "LF-001",
   "entitled_quantity": 500,
   "deployed_quantity": 540,
   "unit_price": 240,
@@ -330,9 +334,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Over-deployed by 40 unit(s). True-up exposure is 9600.00 per year."
 }
 
->>> true_up_exposure {"contract_id":"RM-009"}
+>>> true_up_exposure {"contract_id":"LF-009"}
 {
-  "contract_id": "RM-009",
+  "contract_id": "LF-009",
   "entitled_quantity": 800,
   "deployed_quantity": 430,
   "unit_price": 192,
@@ -346,9 +350,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Under-deployed by 370 unit(s). Unused entitlement is worth 71040.00 per year."
 }
 
->>> discount_vs_list {"contract_id":"RM-001"}
+>>> discount_vs_list {"contract_id":"LF-001"}
 {
-  "contract_id": "RM-001",
+  "contract_id": "LF-001",
   "list_price": 300,
   "quoted_price": 259.2,
   "contracted_discount_percent": 20,
@@ -363,9 +367,9 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Fail. The quote gives 13.6% off list, not the contracted 20%. Shortfall is 19.20 per unit, 9600.00 in total."
 }
 
->>> discount_vs_list {"contract_id":"RM-006"}
+>>> discount_vs_list {"contract_id":"LF-006"}
 {
-  "contract_id": "RM-006",
+  "contract_id": "LF-006",
   "list_price": 60,
   "quoted_price": 66,
   "contracted_discount_percent": 0,
@@ -397,6 +401,331 @@ Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_expo
   "summary": "Pass. The quote gives 25% off list, better than the contracted 20%."
 }
 
->>> get_contract {"contract_id":"RM-999"}
+>>> date_status {"date":"2027-02-01","today":"2027-01-15"}
+{
+  "date": "2027-02-01",
+  "today": "2027-01-15",
+  "as_of": null,
+  "record_open": true,
+  "days_from_today": 17,
+  "days_from_as_of": null,
+  "is_past": false,
+  "status": "soon",
+  "label": "soon",
+  "overdue_signal": false,
+  "summary": "The date is 17 day(s) away, which counts as soon."
+}
+
+>>> date_status {"date":"2027-01-10","today":"2027-01-15","as_of":"2027-01-05"}
+{
+  "date": "2027-01-10",
+  "today": "2027-01-15",
+  "as_of": "2027-01-05",
+  "record_open": true,
+  "days_from_today": -5,
+  "days_from_as_of": 5,
+  "is_past": true,
+  "status": "passed_confirm",
+  "label": "passed, confirm",
+  "overdue_signal": false,
+  "summary": "The date passed 5 day(s) ago, but it was still ahead when the source was last updated on 2027-01-05. The outcome is unknown. Confirm what happened."
+}
+
+>>> date_status {"date":"2026-12-20","today":"2027-01-15","as_of":"2027-01-05"}
+{
+  "date": "2026-12-20",
+  "today": "2027-01-15",
+  "as_of": "2027-01-05",
+  "record_open": true,
+  "days_from_today": -26,
+  "days_from_as_of": -16,
+  "is_past": true,
+  "status": "past_at_last_update",
+  "label": "past at last update",
+  "overdue_signal": true,
+  "summary": "The date was already 16 day(s) past when the source was last updated on 2027-01-05, and the record is still open. This is a real overdue signal."
+}
+
+>>> date_status {"date":"2026-12-20","today":"2027-01-15"}
+{
+  "date": "2026-12-20",
+  "today": "2027-01-15",
+  "as_of": null,
+  "record_open": true,
+  "days_from_today": -26,
+  "days_from_as_of": null,
+  "is_past": true,
+  "status": "passed_confirm",
+  "label": "passed, confirm",
+  "overdue_signal": false,
+  "summary": "The date passed 26 day(s) ago. It is not known when the source was last updated, so the outcome is unknown. Confirm what happened."
+}
+
+>>> fiscal_year_split {"contract_id":"LF-012"}
+{
+  "contract_id": "LF-012",
+  "start_date": "2026-04-16",
+  "end_date": "2027-04-15",
+  "total_cost": 65610,
+  "fiscal_year_start_month": 7,
+  "total_days": 365,
+  "cost_per_day": 179.75342465753425,
+  "portions": [
+    {
+      "fiscal_year": 2026,
+      "label": "FY26",
+      "fiscal_year_start": "2025-07-01",
+      "fiscal_year_end": "2026-06-30",
+      "period_start": "2026-04-16",
+      "period_end": "2026-06-30",
+      "days": 76,
+      "share_percent": 20.82,
+      "amount": 13661.26
+    },
+    {
+      "fiscal_year": 2027,
+      "label": "FY27",
+      "fiscal_year_start": "2026-07-01",
+      "fiscal_year_end": "2027-06-30",
+      "period_start": "2026-07-01",
+      "period_end": "2027-04-15",
+      "days": 289,
+      "share_percent": 79.18,
+      "amount": 51948.74
+    }
+  ],
+  "summary": "65610.00 over 365 days splits as FY26 13661.26 (76 days), FY27 51948.74 (289 days)."
+}
+
+>>> fiscal_year_split {"start_date":"2026-10-01","end_date":"2029-09-30","total_cost":109600}
+{
+  "contract_id": null,
+  "start_date": "2026-10-01",
+  "end_date": "2029-09-30",
+  "total_cost": 109600,
+  "fiscal_year_start_month": 7,
+  "total_days": 1096,
+  "cost_per_day": 100,
+  "portions": [
+    {
+      "fiscal_year": 2027,
+      "label": "FY27",
+      "fiscal_year_start": "2026-07-01",
+      "fiscal_year_end": "2027-06-30",
+      "period_start": "2026-10-01",
+      "period_end": "2027-06-30",
+      "days": 273,
+      "share_percent": 24.91,
+      "amount": 27300
+    },
+    {
+      "fiscal_year": 2028,
+      "label": "FY28",
+      "fiscal_year_start": "2027-07-01",
+      "fiscal_year_end": "2028-06-30",
+      "period_start": "2027-07-01",
+      "period_end": "2028-06-30",
+      "days": 366,
+      "share_percent": 33.39,
+      "amount": 36600
+    },
+    {
+      "fiscal_year": 2029,
+      "label": "FY29",
+      "fiscal_year_start": "2028-07-01",
+      "fiscal_year_end": "2029-06-30",
+      "period_start": "2028-07-01",
+      "period_end": "2029-06-30",
+      "days": 365,
+      "share_percent": 33.3,
+      "amount": 36500
+    },
+    {
+      "fiscal_year": 2030,
+      "label": "FY30",
+      "fiscal_year_start": "2029-07-01",
+      "fiscal_year_end": "2030-06-30",
+      "period_start": "2029-07-01",
+      "period_end": "2029-09-30",
+      "days": 92,
+      "share_percent": 8.39,
+      "amount": 9200
+    }
+  ],
+  "summary": "109600.00 over 1096 days splits as FY27 27300.00 (273 days), FY28 36600.00 (366 days), FY29 36500.00 (365 days), FY30 9200.00 (92 days)."
+}
+
+>>> price_change {"previous_annual":120000,"current_annual":129600}
+{
+  "previous_annual": 120000,
+  "current_annual": 129600,
+  "years_apart": 1,
+  "previous_source_kind": null,
+  "current_source_kind": null,
+  "sources_differ": null,
+  "change_amount": 9600,
+  "change_percent": 8,
+  "annualized_percent": 8,
+  "direction": "increase",
+  "flag": "ok",
+  "include_in_totals": true,
+  "summary": "Annual price increase of 9600.00 (8%) over 1 year(s)."
+}
+
+>>> price_change {"previous_annual":18000,"current_annual":91800,"years_apart":3,"previous_source_kind":"invoice","current_source_kind":"quote"}
+{
+  "previous_annual": 18000,
+  "current_annual": 91800,
+  "years_apart": 3,
+  "previous_source_kind": "invoice",
+  "current_source_kind": "quote",
+  "sources_differ": true,
+  "change_amount": 73800,
+  "change_percent": 410,
+  "annualized_percent": 72.13,
+  "direction": "increase",
+  "flag": "check scope",
+  "include_in_totals": false,
+  "summary": "Check scope. The price moves 410% between a figure from \"invoice\" and a figure from \"quote\". A swing that large across different kinds of source is usually a change in seats, modules or term, not in price. Leave it out of totals until the scope is confirmed."
+}
+
+>>> deadline_state {"deadline_date":"2027-04-01","today":"2027-01-15","deadline_type":"notice","po_issued":true}
+{
+  "deadline_date": "2027-04-01",
+  "today": "2027-01-15",
+  "deadline_type": "notice",
+  "source_kind": "other",
+  "days_from_today": 76,
+  "is_past": false,
+  "state": "done",
+  "reason": "po_issued",
+  "caution": null,
+  "summary": "Done. A PO is issued, so the renewal is decided."
+}
+
+>>> deadline_state {"deadline_date":"2027-01-10","today":"2027-01-15","deadline_type":"quote_expiry","source_kind":"unsigned_quote"}
+{
+  "deadline_date": "2027-01-10",
+  "today": "2027-01-15",
+  "deadline_type": "quote_expiry",
+  "source_kind": "unsigned_quote",
+  "days_from_today": -5,
+  "is_past": true,
+  "state": "done",
+  "reason": "unsigned_quote_date_passed",
+  "caution": null,
+  "summary": "Done. The date came from an unsigned quote and has passed, so it no longer binds anyone."
+}
+
+>>> deadline_state {"deadline_date":"2026-12-31","today":"2027-01-15","deadline_type":"term_end","source_kind":"signed_contract","current_term_end":"2027-12-31"}
+{
+  "deadline_date": "2026-12-31",
+  "today": "2027-01-15",
+  "deadline_type": "term_end",
+  "source_kind": "signed_contract",
+  "days_from_today": -15,
+  "is_past": true,
+  "state": "done",
+  "reason": "term_runs_past_deadline",
+  "caution": null,
+  "summary": "Done. The current term runs to 2027-12-31, past this deadline, so the renewal it guarded has already happened."
+}
+
+>>> deadline_state {"deadline_date":"2026-12-30","today":"2027-01-15","deadline_type":"notice","source_kind":"signed_contract"}
+{
+  "deadline_date": "2026-12-30",
+  "today": "2027-01-15",
+  "deadline_type": "notice",
+  "source_kind": "signed_contract",
+  "days_from_today": -16,
+  "is_past": true,
+  "state": "open",
+  "reason": "still_open",
+  "caution": null,
+  "summary": "Open and 16 day(s) past. Nothing on record settles it, so it needs a look."
+}
+
+>>> get_contract {"contract_id":"LF-999"}
 (tool reported an error)
-Error: No contract with id "RM-999". Known ids: RM-001, RM-002, RM-003, RM-004, RM-005, RM-006, RM-007, RM-008, RM-009, RM-010, RM-011, RM-012, RM-013, RM-014, RM-015
+Error: No contract with id "LF-999". Known ids: LF-001, LF-002, LF-003, LF-004, LF-005, LF-006, LF-007, LF-008, LF-009, LF-010, LF-011, LF-012, LF-013, LF-014, LF-015
+
+=== Second run: SAM_ASK_APPS=1, both apps pointed at an unused port ===
+Tools: list_contracts, get_contract, notice_deadline, uplift_check, true_up_exposure, discount_vs_list, date_status, fiscal_year_split, price_change, deadline_state, runway_title, runway_titles, daybook_radar, daybook_coming_up, daybook_vendor_record, daybook_search
+
+>>> runway_title {"q":"Pennant BI Server"}
+{
+  "app": "runway",
+  "app_name": "SAM Runway",
+  "ok": false,
+  "running": false,
+  "outcome": "not_running",
+  "url": null,
+  "http_status": null,
+  "message": "SAM Runway is not running. Nothing answered at http://127.0.0.1:<unused port>. Start the app on this computer and ask again.",
+  "data": null
+}
+
+>>> runway_titles {"ends_to":"2027-06-30","open":true}
+{
+  "app": "runway",
+  "app_name": "SAM Runway",
+  "ok": false,
+  "running": false,
+  "outcome": "not_running",
+  "url": null,
+  "http_status": null,
+  "message": "SAM Runway is not running. Nothing answered at http://127.0.0.1:<unused port>. Start the app on this computer and ask again.",
+  "data": null
+}
+
+>>> daybook_radar {}
+{
+  "app": "daybook",
+  "app_name": "SAM Daybook",
+  "ok": false,
+  "running": false,
+  "outcome": "not_running",
+  "url": null,
+  "http_status": null,
+  "message": "SAM Daybook is not running. Nothing answered at http://127.0.0.1:<unused port>. Start the app on this computer and ask again.",
+  "data": null
+}
+
+>>> daybook_coming_up {"days":90}
+{
+  "app": "daybook",
+  "app_name": "SAM Daybook",
+  "ok": false,
+  "running": false,
+  "outcome": "not_running",
+  "url": null,
+  "http_status": null,
+  "message": "SAM Daybook is not running. Nothing answered at http://127.0.0.1:<unused port>. Start the app on this computer and ask again.",
+  "data": null
+}
+
+>>> daybook_vendor_record {"category_id":"12"}
+{
+  "app": "daybook",
+  "app_name": "SAM Daybook",
+  "ok": false,
+  "running": false,
+  "outcome": "not_running",
+  "url": null,
+  "http_status": null,
+  "message": "SAM Daybook is not running. Nothing answered at http://127.0.0.1:<unused port>. Start the app on this computer and ask again.",
+  "data": null
+}
+
+>>> daybook_search {"q":"renewal quote"}
+{
+  "app": "daybook",
+  "app_name": "SAM Daybook",
+  "ok": false,
+  "running": false,
+  "outcome": "not_running",
+  "url": null,
+  "http_status": null,
+  "message": "SAM Daybook is not running. Nothing answered at http://127.0.0.1:<unused port>. Start the app on this computer and ask again.",
+  "data": null
+}

@@ -1,6 +1,7 @@
 /**
  * Contract records: the shape of one record and how the JSON file is loaded.
- * All records in data/contracts.json are synthetic.
+ * All records in data/contracts.json are synthetic. They belong to the
+ * fictional Larkfield Group described in data/company.json.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -9,9 +10,13 @@ import * as z from "zod";
 const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be written as YYYY-MM-DD");
 
 export const contractSchema = z.object({
-  id: z.string().min(1).describe("Contract id, for example RM-001"),
+  id: z.string().min(1).describe("Contract id, for example LF-001"),
+  customer: z.string().describe("The company that holds the contract (invented)"),
   vendor: z.string().describe("Vendor name (invented)"),
   product: z.string().describe("Product name (invented)"),
+  category: z.string().describe("Software category, for example Security or Finance"),
+  department: z.string().describe("Department that owns the software"),
+  reseller: z.string().nullable().describe("Reseller the contract is bought through. null means bought direct"),
   metric: z.string().describe("What one unit is, for example named user, device or core"),
   term_start_date: dateString.describe("First day of the current term"),
   term_end_date: dateString.describe("Last day of the current term"),
